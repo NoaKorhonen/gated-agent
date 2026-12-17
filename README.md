@@ -137,6 +137,18 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 
   Still locked (agent can never touch): costs, 10 % cap, 8 % hard stop, max positions, data split,
   backtester, evaluation, logs.
+- **Visual monitoring (phase 5)**, still paper only:
+  - a TradingView **Pine Script indicator generated from `rules.yaml`** that plots the same
+    entry/exit signals on a chart (for eyeballing and the demo; Python stays the source of truth,
+    numbers will not match exactly because data and cost handling differ);
+  - **forward paper trading**: `python -m swinglab paper`, run once per trading day after the
+    close, fetches the new bar, fills at the next open like the backtest, appends to a log and
+    updates a simple monitoring page (portfolio, open positions, trades, vs SPY). Data after
+    2026-11-30 is genuinely unseen, so this is the most honest test available.
+  - No order execution, broker API or TradingView webhook will be built. If real money is ever
+    considered, that is the owner's own decision and manual action; a sensible minimum bar is
+    passing the locked final test and several months of forward paper trading, beating both SPY
+    and random timing after costs.
 - **Tools for the model: none** for now (no web, files or code execution). A sandboxed
   `backtest_on_dev` tool is a possible extra variant E in phase 4; not decided.
 
