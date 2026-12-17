@@ -75,6 +75,47 @@ def cmd_report(args) -> None:
     print(path.read_text(encoding="utf-8").split("## Whole dev period")[0])
 
 
+def _dev():
+    lim = load_limits()
+    tickers = lim["universe"]["tickers"]
+    return guard.dev_view(data_mod.load_universe(tickers), guard.load_splits(), data_mod.data_hash(tickers)), lim
+
+
+def cmd_research(args) -> None:
+    from swinglab.agent.llm import load_llm_config, make_client
+    from swinglab.pipeline import run_round
+
+    dev, lim = _dev()
+    cfg = load_llm_config()
+    if args.model:
+        cfg["model"] = args.model
+    client = make_client(cfg)
+    for _ in range(args.rounds):
+        out = run_round(client, dev, lim, harness=not args.no_harness)
+        for r in out["results"]:
+            if r["status"] != "valid":
+                line = f"invalid after {len(r['attempts'])} attempt(s): {r['attempts'][-1]['error']}"
+            else:
+                ch = ", ".join(f"{c['path']}={c['value']}" for c in r["proposal"]["changes"])
+                ev = r["evaluation"]
+                line = f"{ch} -> {'ACCEPTED' if ev['accepted'] else 'rejected at ' + ev['failed_stage']}"
+            secs = sum(a["latency_s"] for a in r["attempts"])
+            print(f"trial {r['trial']} ({secs:.0f}s): {line}")
+        print(f"round {out['round']}: pending = {out['pending']}")
+    print(json.dumps(guard.trial_summary(), indent=2))
+
+
+def cmd_approve(args) -> None:
+    from swinglab.pipeline import approve
+
+    rec = approve(args.pending_id)
+    print(f"approved {args.pending_id}: config/rules.yaml updated ({rec['to_sha256'][:12]})")
+
+
+def cmd_trials(args) -> None:
+    print(json.dumps(guard.trial_summary(), indent=2))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="swinglab", description="Paper-portfolio swing lab. Not investment advice.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -89,6 +130,16 @@ def main() -> None:
     r.add_argument("--n-random", type=int, default=1000)
     r.add_argument("--out", default="reports/phase2")
     r.set_defaults(func=cmd_report)
+    rs = sub.add_parser("research", help="phase 3: let the LLM propose rule changes (writes logs/, pending/)")
+    rs.add_argument("--rounds", type=int, default=1)
+    rs.add_argument("--model", help="override config/llm.yaml model")
+    rs.add_argument("--no-harness", action="store_true", help="raw single attempt, no schema/feedback")
+    rs.set_defaults(func=cmd_research)
+    ap = sub.add_parser("approve", help="human decision: apply a pending proposal to config/rules.yaml")
+    ap.add_argument("pending_id")
+    ap.set_defaults(func=cmd_approve)
+    tr = sub.add_parser("trials", help="verify logs and show the total number of proposals tried")
+    tr.set_defaults(func=cmd_trials)
     args = p.parse_args()
     args.func(args)
 

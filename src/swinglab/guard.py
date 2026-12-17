@@ -51,6 +51,24 @@ def load_splits(path: Path = SPLITS_PATH) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def trial_summary(logs_dir: Path = Path("logs")) -> dict:
+    """The over-fitting meter: how many proposals were tried in total (chain-verified)."""
+    from swinglab import logbook
+
+    log = Path(logs_dir) / "proposals.jsonl"
+    total = logbook.verify(log)
+    rows = logbook.read(log)
+    valid = [r for r in rows if r["status"] == "valid"]
+    return {
+        "total_trials": total,
+        "valid": len(valid),
+        "accepted": sum(r["evaluation"]["accepted"] for r in valid),
+        "approved": logbook.verify(Path(logs_dir) / "approvals.jsonl"),
+        "rejected_by_gate": {g: sum(r["evaluation"]["failed_stage"] == g for r in valid)
+                             for g in ("research", "validation", "assets", "sensitivity")},
+    }
+
+
 def dev_view(data: dict[str, pd.DataFrame], splits: dict, current_sha256: str) -> dict[str, pd.DataFrame]:
     """Data with everything from the locked period removed. The only door for dev runs."""
     if current_sha256 != splits["data_sha256"]:
