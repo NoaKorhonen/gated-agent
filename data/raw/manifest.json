@@ -1,0 +1,29 @@
+{
+  "fetched_at": "2026-12-17T20:34:39+00:00",
+  "source": "yfinance",
+  "yfinance_version": "1.8.0",
+  "auto_adjust": true,
+  "tickers": [
+    "SPY",
+    "GLD",
+    "USO",
+    "SLV",
+    "QQQ",
+    "TLT",
+    "EEM",
+    "VGK"
+  ],
+  "start": "2012-01-01",
+  "end_inclusive": "2026-11-30",
+  "rows": {
+    "SPY": 3749,
+    "GLD": 3749,
+    "USO": 3749,
+    "SLV": 3749,
+    "QQQ": 3749,
+    "TLT": 3749,
+    "EEM": 3749,
+    "VGK": 3749
+  },
+  "sha256": "77172ba7304f7b72bab83128aa76ff546e5edbfe65ec06108efc1b49102e70c1"
+}

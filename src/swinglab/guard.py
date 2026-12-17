@@ -1,0 +1,64 @@
+"""Leakage guards: the locked final-test period.
+
+create_splits() runs once, right after the first data fetch, and writes data/splits.json.
+From then on every development run goes through dev_view(), which physically cuts the
+data before the locked period. Only final_eval (phase 2+) may open the locked period, and
+it logs every opening.
+
+The guard also stores the data hash: if the cached data changes (e.g. a re-fetch), the old
+split no longer describes the data and dev runs refuse to start.
+"""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+SPLITS_PATH = Path("data/splits.json")
+
+
+class GuardError(RuntimeError):
+    """A leakage guard was violated."""
+
+
+def create_splits(calendar: pd.DatetimeIndex, fraction: float, data_sha256: str, path: Path = SPLITS_PATH) -> dict:
+    """Lock the last `fraction` of trading days. Refuses to overwrite an existing split."""
+    path = Path(path)
+    if path.exists():
+        raise GuardError(f"{path} already exists; the locked split is created only once")
+    n = len(calendar)
+    n_locked = round(n * fraction)
+    if not 0 < n_locked < n:
+        raise GuardError("locked fraction leaves no dev or no test data")
+    dev, locked = calendar[: n - n_locked], calendar[n - n_locked :]
+    splits = {
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "data_sha256": data_sha256,
+        "locked_fraction": fraction,
+        "dev": {"start": str(dev[0].date()), "end": str(dev[-1].date()), "n_days": len(dev)},
+        "locked_test": {"start": str(locked[0].date()), "end": str(locked[-1].date()), "n_days": len(locked)},
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(splits, indent=2) + "\n", encoding="utf-8")
+    return splits
+
+
+def load_splits(path: Path = SPLITS_PATH) -> dict:
+    path = Path(path)
+    if not path.exists():
+        raise GuardError(f"{path} missing: run `python -m swinglab fetch` first")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def dev_view(data: dict[str, pd.DataFrame], splits: dict, current_sha256: str) -> dict[str, pd.DataFrame]:
+    """Data with everything from the locked period removed. The only door for dev runs."""
+    if current_sha256 != splits["data_sha256"]:
+        raise GuardError("cached data differs from the data the split was made on")
+    end = pd.Timestamp(splits["dev"]["end"])
+    out = {t: df.loc[:end] for t, df in data.items()}
+    locked_start = pd.Timestamp(splits["locked_test"]["start"])
+    for t, df in out.items():  # belt and braces
+        if len(df) and df.index.max() >= locked_start:
+            raise GuardError(f"{t}: dev view would contain locked days")
+    return out
