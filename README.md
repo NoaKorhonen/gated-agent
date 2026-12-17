@@ -9,8 +9,8 @@ accepted only if it survives tests on data the model has never seen.
 The point of this project is honest measurement, not returns. "No rule beats the index after
 costs" is a valid, reportable result.
 
-Status: **phases 1–2 done** (engine; walk-forward and benchmarks). Phases 3–5 (agent, A–D
-comparison, polish) are still to come.
+Status: **phases 1–3 done** (engine; walk-forward and benchmarks; LLM researcher with gates and
+human approval). Phases 4–5 (A–D comparison, polish) are still to come.
 
 ## Reproduce from scratch
 
@@ -66,6 +66,61 @@ stop-loss. It separates timing skill from "being mostly in cash" and from the ET
 **Walk-forward** windows are 2 years of warm-up ("fit", used by the agent in phase 3) followed
 by 1 test year. Each window is a fresh 100,000 run on data cut at the window end.
 
+## Phase 3: the LLM researcher
+
+```bash
+# LM Studio: load a model and start its local server (http://localhost:1234)
+uv run python -m swinglab research --rounds 1     # up to 5 proposals, logged, gated
+uv run python -m swinglab trials                  # verify logs, total trials (overfitting meter)
+uv run python -m swinglab approve <pending-id>    # the ONLY way a proposal reaches config/rules.yaml
+```
+
+```
+research-year summary (anonymised) ─► LLM ─► JSON proposal ─► validate (schema + engine rules)
+        ▲                                         │ format error: feedback + retry (max 2)
+        │ gate name only                          ▼
+        └──────── history ◄── 4 gates: research → validation (unseen) → assets → ±10 % sensitivity
+                                                  │ all passed
+                                                  ▼
+                              pending/<id>/report.md  ──(human: approve)──► config/rules.yaml
+every proposal, valid or not ─► logs/proposals.jsonl (append-only, sha256-chained)
+```
+
+What the model gets: the current `rules.yaml`, a table of the current rules' results on six
+**research** years (named "period 1..6"), P&L per instrument (named "asset A..H"), the menu of
+allowed settings with ranges, and one line per earlier proposal for these rules (its research
+numbers and the name of the gate it failed). It never sees tickers, dates, raw prices,
+validation-year numbers or the locked test. It has no tools.
+
+| gate | passes if | why |
+|---|---|---|
+| research | mean gain > 0 vs current rules and better in a majority of research years | it must at least work where the model looked |
+| validation | the same on validation years 2020–2023, which the model never sees | out-of-sample check |
+| assets | validation P&L better for a majority of the 8 instruments | not one lucky asset |
+| sensitivity | each changed number moved ±10 %: median validation gain > 0, none worse than −1 pp/yr | no knife-edge optimum |
+
+Passing means "a robust improvement over the current rules", not "beats the market". A human
+still decides. Telling the model *which* gate failed leaks about one bit of validation
+information per trial, so the total number of trials is reported everywhere.
+
+### First real round (Qwen 3.5 9B in LM Studio, harness on)
+
+| trial | proposal | format | research gate | mean change per research year | better years |
+|---|---|---|---|---|---|
+| 1 | enable ATR trailing stop, multiplier 2.5 | valid, 1st try | fail | −0.65 pp | 2/6 |
+| 2 | position size 10 % → 7 % | valid, 1st try | fail | −0.09 pp | 2/6 |
+| 3 | RSI min 35 → 38, volume ratio 0.8 → 0.75, max hold 20 → 25 | valid, 1st try | fail | −0.37 pp | 2/6 |
+| 4 | max hold 20 → 15 days | valid, 1st try | fail | −0.99 pp | 2/6 |
+| 5 | RSI max 55 → 60 | valid, 1st try | fail | −0.14 pp | 3/6 |
+
+- 5/5 answers were valid on the first attempt (schema-constrained output), 0 retries.
+- 0/5 passed even the research gate, i.e. none beat the current rules on the years the model
+  was shown. No validation data was used and nothing reached `pending/`.
+- 27–81 s per proposal, 1,000–3,100 output tokens each (about 70 % hidden reasoning); 237 s total.
+- The model's reasoning was fluent but not always right: e.g. it expected smaller positions to
+  cut "commission drag", but commissions are proportional to trade size, so the cost *share*
+  does not change. Plausible-sounding text is exactly why every claim is tested, not trusted.
+
 ## How it works (phase 1)
 
 ```
@@ -87,6 +142,11 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 | `walkforward.py` | 2y fit → 1y test windows, each evaluated in isolation |
 | `benchmarks.py` | buy & hold, random timing of the strategy's own trades |
 | `evaluate.py` / `report.py` | phase 2 numbers → markdown, CSV/JSON and charts in `reports/phase2/` |
+| `agent/llm.py` | stdlib client for any OpenAI-compatible server (LM Studio); settings logged |
+| `agent/proposer.py` | prompt, JSON schema from the rule menu, validation, retry on format errors |
+| `agent/explainer.py` | plain-language explanation for the human reviewer; decides nothing |
+| `pipeline.py` | research round, 4 gates, `pending/`, `approve` |
+| `logbook.py` | append-only, sha256-chained JSONL logs |
 
 ### Leakage protections in place now
 
@@ -115,6 +175,9 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 | fills | whole shares; sells before buys; buys in ticker order if cash is short | deterministic |
 | stop-loss | triggers when the day's low ≤ stop; fills at the stop, or at the open if it gapped below | |
 | RSI | Wilder smoothing seeded from the first change (not an SMA seed) | simpler; documented in code |
+| agent data split | research years 2014–2019 (shown), validation 2020–2023 (hidden), inside dev | the locked final test stays untouched by the loop |
+| trial budget | 5 proposals per round, ≤3 changes each, ≤2 retries for format errors only | |
+| LLM settings | temperature 0.2, fixed seed, max_tokens 8000 (thinking models spend most on hidden reasoning) | `config/llm.yaml` |
 
 ### Decisions for later phases
 
@@ -151,6 +214,21 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
     and random timing after costs.
 - **Tools for the model: none** for now (no web, files or code execution). A sandboxed
   `backtest_on_dev` tool is a possible extra variant E in phase 4; not decided.
+
+### What went wrong and how I fixed it (so far)
+
+- **The leak test could not fail.** It compared only boolean signals, and an injected 1-day
+  look-ahead in the EMA passed. Fix: compare raw indicator floats at ~50 cut points, plus a test
+  that injects five look-ahead bugs and requires each to be caught.
+- **numpy would not import** on Windows from a very deep folder (260-character path limit). Fix:
+  venv on a short path via `UV_PROJECT_ENVIRONMENT`.
+- **The local model was 15× too slow and its answers could be cut off.** LM Studio had loaded
+  Qwen partly on the CPU (2.4 tokens/s) with an 8,192-token context, smaller than prompt +
+  `max_tokens`. A first research round never finished a single proposal. Fix: reload with full GPU
+  offload and a 16,384 context (`lms load qwen/qwen3.5-9b --gpu max -c 16384`): 35–38 tokens/s.
+- **Thinking models return an empty answer when they run out of tokens** (all budget spent on
+  hidden reasoning). Fix: a larger `max_tokens`, and a truncated or empty answer counts as a format
+  error that the harness reports back.
 
 ### Transparency notes
 
