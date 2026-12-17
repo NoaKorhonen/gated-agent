@@ -1,0 +1,10 @@
+# LLM used by the researcher agent. The model is set here, never in code.
+# LM Studio serves an OpenAI-compatible API; start its local server before running.
+provider: openai_compatible
+base_url: http://localhost:1234/v1
+model: qwen/qwen3.5-9b          # also available locally: google/gemma-4-26b-a4b-qat
+temperature: 0.2
+seed: 7                         # fixed for repeatability (servers may still be non-deterministic)
+max_tokens: 8000                # thinking models spend most tokens on hidden reasoning
+timeout_s: 900
+# api_key_env: SOME_ENV_VAR     # only for cloud providers; the key itself never goes in a file
