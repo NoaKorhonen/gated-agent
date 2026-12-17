@@ -40,7 +40,7 @@ def create_splits(calendar: pd.DatetimeIndex, fraction: float, data_sha256: str,
         "locked_test": {"start": str(locked[0].date()), "end": str(locked[-1].date()), "n_days": len(locked)},
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(splits, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(splits, indent=2) + "\n", encoding="utf-8", newline="\n")
     return splits
 
 

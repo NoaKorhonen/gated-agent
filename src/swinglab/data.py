@@ -58,7 +58,7 @@ def save_cache(data: dict[str, pd.DataFrame], raw_dir: Path = RAW_DIR, meta: dic
         df.to_csv(raw_dir / f"{t}.csv", index_label="date", lineterminator="\n")
     if meta is not None:
         meta = {**meta, "sha256": data_hash(sorted(data), raw_dir)}
-        (raw_dir / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        (raw_dir / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def load_cached(tickers: list[str], raw_dir: Path = RAW_DIR) -> dict[str, pd.DataFrame]:
