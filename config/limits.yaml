@@ -24,3 +24,14 @@ risk:
   stop_loss_pct: 0.08          # stop 8 % below entry fill price
   allow_short: false
   allow_leverage: false
+
+agent:
+  # Walk-forward test years inside the dev period. The agent sees summaries of RESEARCH years
+  # only; VALIDATION years are never shown to it and decide acceptance. The locked final test
+  # (data/splits.json) is not touched by the agent loop at all.
+  research_years: [2014, 2019]
+  validation_years: [2020, 2023]
+  proposals_per_round: 5        # trial budget per round; every proposal is logged, valid or not
+  max_changes_per_proposal: 3
+  max_retries: 2                # retries only for format/validation errors, with error feedback
+  sensitivity_step: 0.10        # robustness: each changed number is moved +-10 % (ints at least +-1)
