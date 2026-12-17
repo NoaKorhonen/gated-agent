@@ -90,6 +90,30 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 | stop-loss | triggers when the day's low ≤ stop; fills at the stop, or at the open if it gapped below | |
 | RSI | Wilder smoothing seeded from the first change (not an SMA seed) | simpler; documented in code |
 
+### Decisions for later phases
+
+- **Local LLM runtime: LM Studio** (not Ollama, which the brief named). LM Studio is already
+  installed and serves the same OpenAI-compatible API at `http://localhost:1234/v1`. Models
+  available locally: `google/gemma-4-26b-a4b-qat`, `qwen/qwen3.5-9b`. Base URL and model go in
+  `config/llm.yaml`, never in code.
+- **The model never writes code.** It may only propose values for `config/rules.yaml`. To give
+  it more room safely, phase 3 starts by widening the rule *menu* with pre-built, tested,
+  leak-checked blocks. Every new block is off by default, so the phase 1–2 baseline is unchanged.
+
+  | block | parameters the agent may set | notes |
+  |---|---|---|
+  | `entry.trend` / `entry.rsi` / `entry.volume` | existing + `enabled` | can be switched off |
+  | `entry.bollinger` | `enabled`, `period`, `num_std` | buy when close ≤ lower band |
+  | `entry.momentum` | `enabled`, `lookback_days`, `min_return` | require past return ≥ threshold |
+  | `exit.atr_stop` | `enabled`, `period`, `multiplier` | trailing stop; can only be *tighter* than the locked 8 % stop |
+  | `exit.max_hold_days` | range widened to 1–60 | |
+  | `sizing.position_pct` | 0.02–0.10 | can never exceed the locked 10 % cap |
+
+  Still locked (agent can never touch): costs, 10 % cap, 8 % hard stop, max positions, data split,
+  backtester, evaluation, logs.
+- **Tools for the model: none** for now (no web, files or code execution). A sandboxed
+  `backtest_on_dev` tool is a possible extra variant E in phase 4; not decided.
+
 ### Transparency notes
 
 - During the one-time data quality check (NaNs, broken bars, split adjustment) I printed
