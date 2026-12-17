@@ -39,8 +39,13 @@ def run_backtest(
     rules: dict,
     limits: dict,
     signals: dict[str, pd.DataFrame] | None = None,
+    trade_from: pd.Timestamp | None = None,
 ) -> BacktestResult:
-    """Run the strategy over `data` (ticker -> OHLCV). `signals` overrides the rule engine (tests)."""
+    """Run the strategy over `data` (ticker -> OHLCV). `signals` overrides the rule engine.
+
+    trade_from: earlier data is used only to warm up indicators. The first decision is made at
+    the close of trade_from (first fill the next open) and the result starts at trade_from.
+    """
     validate_rules(rules)
     _check_limits(limits)
     slip = limits["costs"]["slippage_pct"]
@@ -100,6 +105,8 @@ def run_backtest(
         cash[i] = pf.cash
         if i == len(calendar) - 1:
             break
+        if trade_from is not None and d < trade_from:
+            continue  # warm-up only: no decisions yet
         for a, pos in pf.positions.items():
             if ex[a][i]:
                 pending_sells[a] = "signal"
@@ -114,20 +121,24 @@ def run_backtest(
                 slots -= 1
 
     fills_df = pd.DataFrame(fills, columns=FILL_COLUMNS)
-    return BacktestResult(
-        equity=pd.Series(equity, index=calendar, name="equity"),
-        cash=pd.Series(cash, index=calendar, name="cash"),
-        fills=fills_df,
-    )
+    eq = pd.Series(equity, index=calendar, name="equity")
+    cs = pd.Series(cash, index=calendar, name="cash")
+    if trade_from is not None:
+        eq, cs = eq.loc[trade_from:], cs.loc[trade_from:]
+    return BacktestResult(equity=eq, cash=cs, fills=fills_df)
 
 
-def metrics(equity: pd.Series, fills: pd.DataFrame) -> dict:
-    """Headline numbers after costs (equity already includes commission and slippage)."""
+def metrics(equity: pd.Series, fills: pd.DataFrame, cash: pd.Series | None = None) -> dict:
+    """Headline numbers after costs (equity already includes commission and slippage).
+
+    With `cash`, also the average share of equity invested ("exposure"): a strategy that sits
+    in cash most of the time cannot be expected to keep up with buy & hold in a bull market.
+    """
     years = max((equity.index[-1] - equity.index[0]).days / 365.25, 1e-9)
     total = equity.iloc[-1] / equity.iloc[0] - 1
     daily = equity.pct_change().dropna()
     dd = equity / equity.cummax() - 1
-    return {
+    out = {
         "start": str(equity.index[0].date()),
         "end": str(equity.index[-1].date()),
         "total_return": float(total),
@@ -136,3 +147,6 @@ def metrics(equity: pd.Series, fills: pd.DataFrame) -> dict:
         "sharpe": float(np.sqrt(252) * daily.mean() / daily.std()) if daily.std() > 0 else 0.0,
         "n_round_trips": int((fills["side"] == "sell").sum()) if len(fills) else 0,
     }
+    if cash is not None:
+        out["avg_exposure"] = float((1 - cash / equity).mean())
+    return out
