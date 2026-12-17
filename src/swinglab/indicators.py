@@ -37,3 +37,23 @@ def rsi(close: pd.Series, period: int = 14) -> pd.Series:
 def volume_ratio(volume: pd.Series, period: int = 20) -> pd.Series:
     """Today's volume divided by the simple average of the last `period` days (incl. today)."""
     return volume / volume.rolling(period).mean()
+
+
+def bollinger_lower(close: pd.Series, period: int = 20, num_std: float = 2.0) -> pd.Series:
+    """Lower Bollinger band: SMA(period) - num_std * population std over the same window."""
+    roll = close.rolling(period)
+    return roll.mean() - num_std * roll.std(ddof=0)
+
+
+def momentum(close: pd.Series, lookback: int) -> pd.Series:
+    """Return over the last `lookback` days: close_t / close_{t-lookback} - 1."""
+    return close / close.shift(lookback) - 1
+
+
+def atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    """Wilder's Average True Range (needs high, low, close)."""
+    prev_close = df["close"].shift(1)
+    tr = pd.concat(
+        [df["high"] - df["low"], (df["high"] - prev_close).abs(), (df["low"] - prev_close).abs()], axis=1
+    ).max(axis=1)
+    return tr.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()

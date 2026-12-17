@@ -1,21 +1,41 @@
 # Strategy rules. This is the ONLY file the agent may propose changes to (phase 3).
+# It is a menu of pre-built, tested blocks: the agent picks values, it never writes code.
 # Baseline: buy pullbacks inside an uptrend, exit on trend break, overbought or time.
+# New blocks (bollinger, momentum, atr_stop) are off, so the phase 1-2 baseline is unchanged.
 
 entry:
-  # all conditions must be true on day t; the order fills at day t+1 open
+  # all ENABLED blocks must be true on day t; the order fills at day t+1 open
   trend:
+    enabled: true
     fast_ema: 20
     slow_ema: 50          # require EMA(fast) > EMA(slow)
   rsi:
+    enabled: true
     period: 14
     min: 35               # require min <= RSI <= max
     max: 55
   volume:
+    enabled: true
     period: 20
     min_ratio: 0.8        # require volume / SMA(volume, period) >= min_ratio
+  bollinger:
+    enabled: false
+    period: 20
+    num_std: 2.0          # require close <= SMA - num_std * std
+  momentum:
+    enabled: false
+    lookback_days: 60
+    min_return: 0.0       # require close / close[lookback_days ago] - 1 >= min_return
 
 exit:
   # any condition true on day t -> sell at day t+1 open
   rsi_above: 75
   trend_break: true       # EMA(fast) < EMA(slow)
-  max_hold_days: 20       # trading days since entry fill
+  max_hold_days: 20       # trading days since entry fill (1-60)
+  atr_stop:
+    enabled: false        # trailing stop: highest close since entry - multiplier * ATR
+    period: 14            # can only tighten the locked 8 % stop, never loosen it
+    multiplier: 3.0
+
+sizing:
+  position_pct: 0.10      # share of equity per new position (0.02-0.10, locked cap 0.10)

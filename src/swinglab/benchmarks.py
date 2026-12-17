@@ -8,7 +8,6 @@
                   the market" and from the choice of instruments.
 """
 
-import copy
 import math
 
 import numpy as np
@@ -99,8 +98,9 @@ def random_timing(
     cal = next(iter(data.values())).index
     first = 1 if trade_from is None else int(cal.get_loc(trade_from)) + 1  # earliest fill day
     last = len(cal) - 1
-    r = copy.deepcopy(rules)
-    r["exit"]["max_hold_days"] = 250  # exits come from the planted signals, not the timer
+    # Same rules object: planted exits always come on or before the rules' max-hold timer (the
+    # template trades obeyed it), and stops (locked 8 %, optional ATR) apply exactly as for the strategy.
+    r = rules
     by_asset = trips.groupby("asset")["hold_days"].apply(list).to_dict()
 
     rows = []

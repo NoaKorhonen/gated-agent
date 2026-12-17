@@ -22,6 +22,7 @@ class Position:
     entry_date: pd.Timestamp
     entry_idx: int  # index of the entry day in the backtest calendar (for holding time)
     stop: float
+    high_close: float = 0.0  # highest close since entry (for the ATR trailing stop)
 
 
 class Portfolio:
@@ -62,7 +63,7 @@ class Portfolio:
 
         commission = shares * price * self.commission_pct
         self.cash -= shares * price + commission
-        self.positions[asset] = Position(shares, price, date, idx, stop=price * (1 - self.stop_loss_pct))
+        self.positions[asset] = Position(shares, price, date, idx, stop=price * (1 - self.stop_loss_pct), high_close=price)
         return {"date": date, "asset": asset, "side": "buy", "shares": shares, "price": price,
                 "commission": commission, "reason": "signal"}
 

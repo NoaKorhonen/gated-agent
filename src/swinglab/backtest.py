@@ -3,6 +3,8 @@
 Timeline of one trading day d (index i):
   1. OPEN   fill orders decided at the previous close: sells first, then buys (ticker order).
   2. INTRADAY  stop-loss: if low <= stop, sell at the stop, or at the open if it gapped below.
+            The stop starts 8 % below entry (locked) and an optional ATR trailing stop can only
+            raise it, updated at each close from data up to that close.
   3. CLOSE  mark equity to market, then read day-d signals and queue orders for day i+1.
 Orders decided on the last day are dropped (there is no next open).
 
@@ -15,6 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from swinglab.indicators import atr
 from swinglab.portfolio import Portfolio
 from swinglab.rules import compute_signals, validate_rules
 
@@ -68,10 +71,14 @@ def run_backtest(
     ent = {a: sig[a]["entry"].to_numpy() for a in assets}
     ex = {a: sig[a]["exit"].to_numpy() for a in assets}
 
+    atr_cfg = rules["exit"]["atr_stop"]
+    atr_v = {a: atr(bars[a], atr_cfg["period"]).to_numpy() for a in assets} if atr_cfg["enabled"] else None
+
     pf = Portfolio(
         cash=limits["capital"]["initial_cash"],
         commission_pct=limits["costs"]["commission_pct"],
-        max_position_pct=risk["max_position_pct"],
+        # the rules may size smaller than the locked cap, never larger
+        max_position_pct=min(risk["max_position_pct"], rules["sizing"]["position_pct"]),
         max_positions=risk["max_positions"],
         stop_loss_pct=risk["stop_loss_pct"],
     )
@@ -103,6 +110,10 @@ def run_backtest(
         # 3. close: mark to market, then decide tomorrow's orders
         prev_equity = equity[i] = pf.equity({a: c[a][i] for a in pf.positions})
         cash[i] = pf.cash
+        for a, pos in pf.positions.items():  # trailing stop for tomorrow, from data up to today
+            pos.high_close = max(pos.high_close, c[a][i])
+            if atr_v is not None and not np.isnan(atr_v[a][i]):
+                pos.stop = max(pos.stop, pos.high_close - atr_cfg["multiplier"] * atr_v[a][i])
         if i == len(calendar) - 1:
             break
         if trade_from is not None and d < trade_from:

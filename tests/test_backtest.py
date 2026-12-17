@@ -71,6 +71,35 @@ def test_max_hold_days_exit(rules_cfg, limits_cfg):
     assert sell["date"] == df.index[17]
 
 
+def test_atr_trailing_stop_only_tightens(rules_cfg, limits_cfg):
+    df = flat_asset(n=60)
+    # steady rise after entry, then a drop of ~6 %: above the locked 8 % stop, below the ATR stop
+    for k in range(7, 30):
+        df.iloc[k, :4] = df.iloc[k, :4] + (k - 6) * 1.0
+    df.loc[df.index[30], ["open", "high", "low", "close"]] = [115.0, 116.0, 113.0, 114.0]
+    sig = {"AAA": planted(df, [5])}
+    rules_cfg["exit"]["max_hold_days"] = 60
+
+    no_atr = run_backtest({"AAA": df}, rules_cfg, limits_cfg, signals=sig)
+    assert len(no_atr.fills) == 1  # locked stop alone never triggers
+
+    rules_cfg["exit"]["atr_stop"] = {"enabled": True, "period": 5, "multiplier": 2.0}
+    with_atr = run_backtest({"AAA": df}, rules_cfg, limits_cfg, signals=sig)
+    sell = with_atr.fills.iloc[1]
+    assert sell["reason"] == "stop" and sell["date"] == df.index[30]
+    # the trailing level is high close - 2 * ATR, never below the locked 8 % stop
+    assert sell["price"] / (1 - SLIP) > with_atr.fills.iloc[0]["price"] * 0.92
+
+
+def test_position_pct_from_rules_is_capped_by_limits(rules_cfg, limits_cfg):
+    df = flat_asset()
+    rules_cfg["sizing"]["position_pct"] = 0.05
+    res = run_backtest({"AAA": df}, rules_cfg, limits_cfg, signals={"AAA": planted(df, [5])})
+    b = res.fills.iloc[0]
+    assert b["shares"] * b["price"] + b["commission"] <= 0.05 * 100_000
+    assert b["shares"] * b["price"] > 0.04 * 100_000
+
+
 def test_costs_are_exactly_accounted(rules_cfg, limits_cfg):
     df = flat_asset()
     res = run_backtest({"AAA": df}, rules_cfg, limits_cfg, signals={"AAA": planted(df, [5], [10])})

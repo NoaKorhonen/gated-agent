@@ -34,11 +34,19 @@ def universe() -> dict[str, pd.DataFrame]:
 def rules_cfg() -> dict:
     return {
         "entry": {
-            "trend": {"fast_ema": 10, "slow_ema": 30},
-            "rsi": {"period": 14, "min": 30, "max": 60},
-            "volume": {"period": 20, "min_ratio": 0.5},
+            "trend": {"enabled": True, "fast_ema": 10, "slow_ema": 30},
+            "rsi": {"enabled": True, "period": 14, "min": 30, "max": 60},
+            "volume": {"enabled": True, "period": 20, "min_ratio": 0.5},
+            "bollinger": {"enabled": False, "period": 20, "num_std": 2.0},
+            "momentum": {"enabled": False, "lookback_days": 60, "min_return": 0.0},
         },
-        "exit": {"rsi_above": 70, "trend_break": True, "max_hold_days": 15},
+        "exit": {
+            "rsi_above": 70,
+            "trend_break": True,
+            "max_hold_days": 15,
+            "atr_stop": {"enabled": False, "period": 14, "multiplier": 3.0},
+        },
+        "sizing": {"position_pct": 0.10},
     }
 
 
