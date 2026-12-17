@@ -61,6 +61,20 @@ def cmd_backtest(args) -> None:
     res.equity.to_csv(out / "dev_equity.csv", lineterminator="\n")
 
 
+def cmd_report(args) -> None:
+    from swinglab.evaluate import evaluate_dev
+    from swinglab.report import write_report
+
+    lim = load_limits()
+    tickers = lim["universe"]["tickers"]
+    splits = guard.load_splits()
+    sha = data_mod.data_hash(tickers)
+    dev = guard.dev_view(data_mod.load_universe(tickers), splits, sha)
+    result = evaluate_dev(dev, load_rules(args.rules), lim, n_random=args.n_random)
+    path = write_report(result, Path(args.out), {"data_sha256": sha, "rules": args.rules, "n_random": args.n_random})
+    print(path.read_text(encoding="utf-8").split("## Whole dev period")[0])
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="swinglab", description="Paper-portfolio swing lab. Not investment advice.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -70,6 +84,11 @@ def main() -> None:
     b = sub.add_parser("backtest", help="backtest rules on the dev period")
     b.add_argument("--rules", default=str(RULES))
     b.set_defaults(func=cmd_backtest)
+    r = sub.add_parser("report", help="phase 2: walk-forward + benchmarks report on the dev period")
+    r.add_argument("--rules", default=str(RULES))
+    r.add_argument("--n-random", type=int, default=1000)
+    r.add_argument("--out", default="reports/phase2")
+    r.set_defaults(func=cmd_report)
     args = p.parse_args()
     args.func(args)
 

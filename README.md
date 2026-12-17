@@ -9,8 +9,8 @@ accepted only if it survives tests on data the model has never seen.
 The point of this project is honest measurement, not returns. "No rule beats the index after
 costs" is a valid, reportable result.
 
-Status: **phase 1 done** (engine without AI). Phases 2–5 (walk-forward and benchmarks, agent,
-A–D comparison, polish) are still to come.
+Status: **phases 1–2 done** (engine; walk-forward and benchmarks). Phases 3–5 (agent, A–D
+comparison, polish) are still to come.
 
 ## Reproduce from scratch
 
@@ -21,6 +21,7 @@ git clone <this repo> swing-lab && cd swing-lab
 uv sync                              # exact versions from uv.lock
 uv run pytest                        # all tests, incl. look-ahead tests
 uv run python -m swinglab backtest   # baseline rules on the dev period
+uv run python -m swinglab report     # phase 2 report -> reports/phase2/ (~2 min, 11,000 seeded runs)
 ```
 
 The price data is committed in `data/raw/` (with `manifest.json` and a sha256), so no network
@@ -41,7 +42,29 @@ it refuses to run again, because re-fetching would invalidate the locked split.
 | round trips | 520 (exits: 274 max-hold, 218 signal, 28 stop) |
 | commissions paid | $10,484 (slippage is in the fill prices on top of this) |
 
-No comparison to benchmarks yet (phase 2: buy & hold, SPY, ≥1000 random-trade runs).
+## Phase 2 result: the baseline rules have no edge
+
+Full report: [reports/phase2/report.md](reports/phase2/report.md). Dev period only, after costs:
+
+| | total return | max drawdown |
+|---|---|---|
+| Strategy (avg 28 % invested) | −0.6 % | −9.4 % |
+| SPY buy & hold | +348.2 % | −33.7 % |
+| Equal-weight buy & hold (8 ETFs) | +135.9 % | −28.9 % |
+| Random timing of the same trades (1000 runs, median) | +3.4 % | |
+
+- 67 % of random-timing runs did at least as well as the strategy, so its timing is no better
+  than chance.
+- Walk-forward (10 isolated test years 2014–2023): beats SPY in 2 years (2018, 2022: falling
+  markets where being mostly in cash helped) and beats random timing at p < 5 % in 1 year (2017).
+  With 10 tests, about 0.5 such "wins" are expected by luck alone.
+
+**Benchmarks.** *Buy & hold* (SPY, and an equal-weight basket of all 8 ETFs) uses the same
+costs and next-open fills. *Random timing* keeps the strategy's own trades (instruments, number,
+holding times) but starts them on random, non-overlapping days, through the same backtester and
+stop-loss. It separates timing skill from "being mostly in cash" and from the ETF choice.
+**Walk-forward** windows are 2 years of warm-up ("fit", used by the agent in phase 3) followed
+by 1 test year. Each window is a fresh 100,000 run on data cut at the window end.
 
 ## How it works (phase 1)
 
@@ -61,6 +84,9 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 | `portfolio.py` | cash, long-only whole-share positions, commission, enforces the risk limits |
 | `backtest.py` | daily event loop: fills at next open, intraday stop, max holding time, metrics |
 | `guard.py` | creates the locked split once; `dev_view` is the only way dev runs get data |
+| `walkforward.py` | 2y fit → 1y test windows, each evaluated in isolation |
+| `benchmarks.py` | buy & hold, random timing of the strategy's own trades |
+| `evaluate.py` / `report.py` | phase 2 numbers → markdown, CSV/JSON and charts in `reports/phase2/` |
 
 ### Leakage protections in place now
 
