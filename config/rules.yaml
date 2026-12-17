@@ -1,0 +1,21 @@
+# Strategy rules. This is the ONLY file the agent may propose changes to (phase 3).
+# Baseline: buy pullbacks inside an uptrend, exit on trend break, overbought or time.
+
+entry:
+  # all conditions must be true on day t; the order fills at day t+1 open
+  trend:
+    fast_ema: 20
+    slow_ema: 50          # require EMA(fast) > EMA(slow)
+  rsi:
+    period: 14
+    min: 35               # require min <= RSI <= max
+    max: 55
+  volume:
+    period: 20
+    min_ratio: 0.8        # require volume / SMA(volume, period) >= min_ratio
+
+exit:
+  # any condition true on day t -> sell at day t+1 open
+  rsi_above: 75
+  trend_break: true       # EMA(fast) < EMA(slow)
+  max_hold_days: 20       # trading days since entry fill

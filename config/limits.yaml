@@ -1,0 +1,26 @@
+# LOCKED. The agent may never change this file. Changes here are human decisions
+# and must be documented in README "Assumptions".
+
+universe:
+  # US-listed ETFs, prices in USD, adjusted for splits and dividends (yfinance auto_adjust).
+  tickers: [SPY, GLD, USO, SLV, QQQ, TLT, EEM, VGK]
+  benchmark: SPY          # "the index" for comparison
+  start: "2012-01-01"
+  end: "2026-11-30"       # inclusive
+
+split:
+  locked_test_fraction: 0.20   # last 20 % of trading days are the locked final test
+
+capital:
+  initial_cash: 100000.0       # USD (FX ignored)
+
+costs:
+  commission_pct: 0.0010       # 0.10 % of trade value, both buy and sell
+  slippage_pct: 0.0005         # 0.05 % adverse price move on every fill
+
+risk:
+  max_position_pct: 0.10       # max 10 % of equity per instrument at entry
+  max_positions: 10
+  stop_loss_pct: 0.08          # stop 8 % below entry fill price
+  allow_short: false
+  allow_leverage: false
