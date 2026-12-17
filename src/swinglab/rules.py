@@ -78,6 +78,25 @@ def load_rules(path: str | Path) -> dict:
         return validate_rules(yaml.safe_load(f))
 
 
+def compute_features(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """The numeric indicator values the rules look at.
+
+    Exposed separately so the leakage test can compare raw floats: a small look-ahead bug
+    often changes an indicator without flipping any boolean signal.
+    """
+    e = cfg["entry"]
+    close = df["close"]
+    return pd.DataFrame(
+        {
+            "ema_fast": ema(close, e["trend"]["fast_ema"]),
+            "ema_slow": ema(close, e["trend"]["slow_ema"]),
+            "rsi": rsi(close, e["rsi"]["period"]),
+            "volume_ratio": volume_ratio(df["volume"], e["volume"]["period"]),
+        },
+        index=df.index,
+    )
+
+
 def compute_signals(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Boolean entry/exit signals for one instrument (columns: open, high, low, close, volume).
 
@@ -86,12 +105,8 @@ def compute_signals(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """
     validate_rules(cfg)
     e, x = cfg["entry"], cfg["exit"]
-    close = df["close"]
-
-    fast = ema(close, e["trend"]["fast_ema"])
-    slow = ema(close, e["trend"]["slow_ema"])
-    r = rsi(close, e["rsi"]["period"])
-    vr = volume_ratio(df["volume"], e["volume"]["period"])
+    f = compute_features(df, cfg)
+    fast, slow, r, vr = f["ema_fast"], f["ema_slow"], f["rsi"], f["volume_ratio"]
 
     entry = (fast > slow) & (r >= e["rsi"]["min"]) & (r <= e["rsi"]["max"]) & (vr >= e["volume"]["min_ratio"])
 
