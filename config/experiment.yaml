@@ -25,5 +25,7 @@ llms:
 variants:
   A: {llm: local, harness: true}
   B: {llm: local, harness: false}
-  C: {llm: cloud, harness: true}
-  D: {llm: cloud, harness: false}
+# C and D (Claude) are NOT run: the owner decided against any paid API spend (2026-12-18).
+# The client is built and tested; to run them later, uncomment (est. $10-15 for 10 repeats each).
+#  C: {llm: cloud, harness: true}
+#  D: {llm: cloud, harness: false}

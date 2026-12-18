@@ -10,7 +10,7 @@ The point of this project is honest measurement, not returns. "No rule beats the
 costs" is a valid, reportable result.
 
 Status: **phases 1–3 done** (engine; walk-forward and benchmarks; LLM researcher with gates and
-human approval). Phases 4–5 (A–D comparison, polish) are still to come.
+human approval). **Phase 4 is built; variants A–B (local) are running, C–D (cloud) are not run: no paid API spend**; phase 5 (polish) is still to come.
 
 ## Reproduce from scratch
 
@@ -121,6 +121,53 @@ information per trial, so the total number of trials is reported everywhere.
   cut "commission drag", but commissions are proportional to trade size, so the cost *share*
   does not change. Plausible-sounding text is exactly why every claim is tested, not trusted.
 
+## Phase 4: model vs. harness (A–D)
+
+| variant | model | harness |
+|---|---|---|
+| A | local: Qwen 3.5 9B (LM Studio) | yes |
+| B | local: Qwen 3.5 9B | no |
+| C | cloud: Claude Opus 5.5 (Anthropic API) | yes — **not run** |
+| D | cloud: Claude Opus 5.5 | no — **not run** |
+
+**C and D were not run.** The project owner decided against any paid API spend (estimated
+$10–15 for 10 repeats of each). The Claude client is built and unit-tested against a fake SDK,
+but has never made a real call. So this phase answers only "does the harness matter?" for one
+local model, not "local vs. cloud". To run them later: uncomment C and D in
+`config/experiment.yaml`, sign in (`ant auth login` or `ANTHROPIC_API_KEY`), run `experiment`.
+
+"Harness" = system instructions, the menu of allowed settings, a JSON schema the server
+enforces, and up to two retries with the validation error fed back. "No harness" = the same
+task and the same numbers in one plain prompt, one attempt, no schema. The gates, logs and
+locked period are identical for all four: they are not part of what is being compared.
+
+```bash
+uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A, B)
+uv run python -m swinglab experiment --variants A,B  # only the local ones
+uv run python -m swinglab experiment-report          # -> reports/phase4/report.md
+uv run python -m swinglab.final_eval                 # dry run: says what it would test
+uv run python -m swinglab.final_eval --yes           # opens the locked period ONCE (logged)
+```
+
+Design choices:
+- **10 independent repeats per variant.** A repeat is one round with the full budget of 5
+  trials from the same base rules and an empty history, in its own hash-chained log under
+  `experiments/phase4/<variant>/repNN/`. Reported as mean ± sample SD over repeats.
+- **No early stop and nothing goes to `pending/`** in the experiment, so every repeat has the
+  same number of trials. All experiment trials count toward the total trial count.
+- **Metrics per repeat:** share of valid answers (and valid on the first try), share passing the
+  research gate, share passing the validation gate ("improves validation"), share accepted by
+  all four gates, model time and cost. "Survives the locked period" is measured once by
+  `final_eval` for accepted proposals: it must beat its own base rules there after costs.
+- **Repeats differ by:** a different seed per repeat for the local model (temperature 0.2).
+  Claude does not accept temperature or seed, so its repeats are independent samples.
+- **Claude settings:** `effort: high` (thinking depth), structured output via `output_config`,
+  server-side fallbacks on (if Claude declines, the API may re-run on another Claude model; each
+  such answer is counted in the report). Cost = tokens × list price ($4 / $20 per million
+  input / output tokens); hidden thinking counts as output.
+- **Credentials** never enter the repo: the Anthropic SDK reads them from `ant auth login` or
+  the `ANTHROPIC_API_KEY` environment variable. The local model costs $0 (electricity not counted).
+
 ## How it works (phase 1)
 
 ```
@@ -212,8 +259,9 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
     considered, that is the owner's own decision and manual action; a sensible minimum bar is
     passing the locked final test and several months of forward paper trading, beating both SPY
     and random timing after costs.
-- **Tools for the model: none** for now (no web, files or code execution). A sandboxed
-  `backtest_on_dev` tool is a possible extra variant E in phase 4; not decided.
+- **Tools for the model: none** (no web, files or code execution), in all four variants.
+- **Cloud model: Claude** (owner's choice), model `claude-opus-5-5`, added as one class,
+  `agent/claude_client.py`, using the official Anthropic SDK.
 
 ### What went wrong and how I fixed it (so far)
 
