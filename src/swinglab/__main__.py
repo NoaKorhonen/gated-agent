@@ -105,6 +105,35 @@ def cmd_research(args) -> None:
     print(json.dumps(guard.trial_summary(), indent=2))
 
 
+def _exp_cfg(args) -> dict:
+    with open("config/experiment.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    if args.variants:
+        cfg["variants"] = {k: v for k, v in cfg["variants"].items() if k in args.variants.split(",")}
+    if args.repeats:
+        cfg["repeats"] = args.repeats
+    return cfg
+
+
+def cmd_experiment(args) -> None:
+    from swinglab import experiment
+
+    dev, lim = _dev()
+    cfg = _exp_cfg(args)
+    experiment.run_experiment(Path("experiments") / cfg["id"], dev, lim, Path("config/rules.yaml"),
+                              cfg["variants"], cfg["llms"], cfg["repeats"])
+
+
+def cmd_experiment_report(args) -> None:
+    from swinglab import experiment
+    from swinglab.report import write_experiment_report
+
+    cfg = _exp_cfg(args)
+    s = experiment.summarize(Path("experiments") / cfg["id"], cfg["variants"], cfg["llms"], cfg["repeats"])
+    s["research_trials"] = guard.trial_summary()["total_trials"]
+    print(write_experiment_report(s, cfg, Path("reports/phase4")))
+
+
 def cmd_approve(args) -> None:
     from swinglab.pipeline import approve
 
@@ -138,6 +167,12 @@ def main() -> None:
     ap = sub.add_parser("approve", help="human decision: apply a pending proposal to config/rules.yaml")
     ap.add_argument("pending_id")
     ap.set_defaults(func=cmd_approve)
+    for name, fn, hlp in (("experiment", cmd_experiment, "phase 4: run the A-D experiment (resumable)"),
+                          ("experiment-report", cmd_experiment_report, "phase 4: mean and SD per variant")):
+        ex = sub.add_parser(name, help=hlp)
+        ex.add_argument("--variants", help="comma-separated subset, e.g. A,B")
+        ex.add_argument("--repeats", type=int)
+        ex.set_defaults(func=fn)
     tr = sub.add_parser("trials", help="verify logs and show the total number of proposals tried")
     tr.set_defaults(func=cmd_trials)
     args = p.parse_args()

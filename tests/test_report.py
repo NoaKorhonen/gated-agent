@@ -23,3 +23,22 @@ def test_phase2_pipeline_end_to_end(tmp_path, rules_cfg, limits_cfg):
     summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
     assert summary["random_timing"]["n_runs"] == 15
     assert 0 <= summary["random_timing"]["p_value"] <= 1
+
+
+def test_experiment_report_shows_mean_sd_trials_and_disclaimer(tmp_path):
+    from swinglab.report import write_experiment_report
+
+    rep = {"trials": 5, "valid_share": 1.0, "valid_first_try_share": 0.8, "research_pass_share": 0.2,
+           "validation_pass_share": 0.0, "accepted_share": 0.0, "mean_research_gain": -0.004,
+           "llm_seconds": 200.0, "cost_usd": 0.0, "output_tokens": 9000, "fallback_used": 0, "models": ["m"]}
+    var = {"llm": "local", "harness": True, "repeats": [rep, rep],
+           "mean": {k: v for k, v in rep.items() if k not in ("trials", "fallback_used", "models")},
+           "sd": {k: 0.0 for k in rep if k not in ("trials", "fallback_used", "models")},
+           "llm_settings": {"provider": "openai_compatible", "model": "m"}}
+    summary = {"variants": {"A": var}, "total_trials": 10, "research_trials": 5}
+    path = write_experiment_report(summary, {"id": "t", "repeats": 2}, tmp_path)
+    text = path.read_text(encoding="utf-8")
+    assert "| A |" in text and "100% ± 0%" in text
+    assert "15" in text  # trials counted across experiment + research
+    assert "not investment advice" in text.lower()
+    assert (tmp_path / "summary.json").exists()

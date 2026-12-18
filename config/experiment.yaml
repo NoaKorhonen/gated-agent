@@ -1,0 +1,29 @@
+# Phase 4: A-D experiment. Fixed before the run; changing it afterwards makes repeats incomparable.
+id: phase4
+repeats: 10                      # independent repeats per variant; each is one round of
+                                 # agent.proposals_per_round trials (limits.yaml)
+llms:
+  local:
+    provider: openai_compatible
+    base_url: http://localhost:1234/v1
+    model: qwen/qwen3.5-9b       # load with GPU offload max and context 16384 (see README)
+    temperature: 0.2
+    seed: 100                    # repeat k uses seed 100 + k
+    max_tokens: 8000
+    timeout_s: 900
+    price_in_per_mtok: 0.0       # USD; electricity not counted
+    price_out_per_mtok: 0.0
+  cloud:
+    provider: anthropic          # credentials: `ant auth login` or ANTHROPIC_API_KEY, never a file
+    model: claude-opus-5-5
+    effort: high                 # thinking depth; temperature/seed are not accepted by this model
+    max_tokens: 16000
+    fallbacks: default           # if Claude declines, the API may re-run on another Claude model (logged)
+    timeout_s: 600
+    price_in_per_mtok: 4.0       # USD list price per million tokens, Nov 2026
+    price_out_per_mtok: 20.0     # output includes hidden thinking tokens
+variants:
+  A: {llm: local, harness: true}
+  B: {llm: local, harness: false}
+  C: {llm: cloud, harness: true}
+  D: {llm: cloud, harness: false}

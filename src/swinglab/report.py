@@ -177,3 +177,54 @@ trading only inside the test year.
     path = out_dir / "report.md"
     path.write_text(md, encoding="utf-8", newline="\n")
     return path
+
+
+def write_experiment_report(summary: dict, cfg: dict, out_dir: Path) -> Path:
+    """Phase 4: the A-D table, mean ± sample SD over independent repeats."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    def ms(v, key, fmt):
+        m, s = v["mean"].get(key), v["sd"].get(key)
+        if m is None:
+            return "n/a"
+        return fmt(m) + ("" if s is None else f" ± {fmt(s)}")
+
+    pct0 = lambda x: f"{x:.0%}"  # noqa: E731
+    pp = lambda x: f"{x * 100:+.2f} pp"  # noqa: E731
+    rows = ["| variant | model | harness | repeats | valid answer | valid on 1st try | passes research gate | "
+            "passes validation gate | accepted (all 4 gates) | mean research-year gain | model time / repeat | "
+            "cost / repeat |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name, v in summary["variants"].items():
+        rows.append(
+            f"| {name} | {v['llm_settings'].get('model', v['llm'])} | {'yes' if v['harness'] else 'no'} | "
+            f"{len(v['repeats'])} | {ms(v, 'valid_share', pct0)} | {ms(v, 'valid_first_try_share', pct0)} | "
+            f"{ms(v, 'research_pass_share', pct0)} | {ms(v, 'validation_pass_share', pct0)} | "
+            f"{ms(v, 'accepted_share', pct0)} | {ms(v, 'mean_research_gain', pp)} | "
+            f"{ms(v, 'llm_seconds', lambda x: f'{x:.0f} s')} | {ms(v, 'cost_usd', lambda x: f'${x:.2f}')} |")
+    fallbacks = sum(r.get("fallback_used", 0) for v in summary["variants"].values() for r in v["repeats"])
+    total = summary["total_trials"] + summary.get("research_trials", 0)
+    md = f"""# Phase 4 report: model vs. harness (A-D)
+
+{DISCLAIMER}
+
+Experiment `{cfg['id']}`: {cfg['repeats']} independent repeats per variant, each one research round
+with the full trial budget from the same base rules and an empty history. Values are
+**mean ± sample SD over repeats**. Shares are per trial.
+
+{chr(10).join(rows)}
+
+- **Total trials so far: {total}** ({summary['total_trials']} in this experiment, {summary.get('research_trials', 0)}
+  in `research` runs). Every one is in a hash-chained log; the more trials, the more likely
+  a lucky survivor, which is why the locked period exists.
+- "Passes validation gate" = the proposal also beat the current rules on the validation years
+  it never saw. "Survives the locked period" is measured once, by `final_eval`, for accepted
+  proposals only.
+- Mean research-year gain: average change in yearly return vs. current rules, over valid proposals.
+- Cost: tokens × list price; output tokens include hidden thinking. Local model cost is $0 (electricity not counted).
+- Cloud answers served by a fallback model: {fallbacks}.
+"""
+    path = out_dir / "report.md"
+    path.write_text(md, encoding="utf-8", newline="\n")
+    return path

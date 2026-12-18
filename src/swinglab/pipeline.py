@@ -202,9 +202,11 @@ def _sha(text: str | bytes) -> str:
 
 
 def run_round(client, dev, limits: dict, rules_path: Path = RULES_PATH, logs_dir: Path = LOGS_DIR,
-              pending_dir: Path = PENDING_DIR, harness: bool = True, explain: bool = True,
-              round_id: str | None = None) -> dict:
-    rules_path, logs_dir, pending_dir = Path(rules_path), Path(logs_dir), Path(pending_dir)
+              pending_dir: Path | None = PENDING_DIR, harness: bool = True, explain: bool = True,
+              round_id: str | None = None, max_trials: int | None = None, stop_on_accept: bool = True) -> dict:
+    """One research round. The experiment runner passes pending_dir=None (nothing goes to a human)
+    and stop_on_accept=False (every trial in the budget is run, so shares are comparable)."""
+    rules_path, logs_dir = Path(rules_path), Path(logs_dir)
     log = logs_dir / "proposals.jsonl"
     base = load_rules(rules_path)
     base_sha = _sha(rules_path.read_bytes())
@@ -214,21 +216,23 @@ def run_round(client, dev, limits: dict, rules_path: Path = RULES_PATH, logs_dir
     history = [_history_line(r) for r in prior if r.get("base_rules_sha256") == base_sha]
 
     results, pending_id = [], None
-    for _ in range(limits["agent"]["proposals_per_round"]):
+    for _ in range(limits["agent"]["proposals_per_round"] if max_trials is None else max_trials):
         trial += 1
         context = research_context(dev, base, limits, history)
         res = propose(client, context, base, limits["agent"], harness=harness)
         rec = {"round": round_id, "trial": trial, "harness": harness, "llm": res["llm"],
-               "base_rules_sha256": base_sha, "prompt_sha256": _sha(context), "status": res["status"],
+               "base_rules_sha256": base_sha, "base_rules": base, "prompt_sha256": _sha(context),
+               "status": res["status"],
                "attempts": res["attempts"], "proposal": res["proposal"]}
         if res["status"] == "valid":
             rec["evaluation"] = evaluate_candidate(dev, base, res["candidate"], limits, res["proposal"]["changes"])
         logbook.append(log, rec)
         history.append(_history_line(rec))
         results.append(rec)
-        if res["status"] == "valid" and rec["evaluation"]["accepted"]:
+        if res["status"] == "valid" and rec["evaluation"]["accepted"] and pending_dir is not None:
             pending_id = f"{round_id}-t{trial}"
-            _write_pending(pending_dir / pending_id, rec, res["candidate"], base, client if explain else None, trial)
+            _write_pending(Path(pending_dir) / pending_id, rec, res["candidate"], base, client if explain else None, trial)
+        if res["status"] == "valid" and rec["evaluation"]["accepted"] and stop_on_accept:
             break
     return {"round": round_id, "trials_this_round": len(results), "total_trials": trial,
             "pending": pending_id, "results": results}
