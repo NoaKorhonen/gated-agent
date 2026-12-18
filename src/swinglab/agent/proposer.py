@@ -144,7 +144,8 @@ How the engine works:
   adds a trailing stop that can only tighten it.
 - Alternative mode, rotation.enabled: every rotation.rebalance_days days, hold the top_k assets by
   their lookback_days return (only those that rose, if abs_momentum). It replaces the entry
-  blocks and the signal/time exits; the stops still apply.
+  blocks and the signal/time exits; the stops still apply. In rotation each position is 1/top_k
+  of equity (top_k >= 2) and sizing.position_pct is ignored.
 - Each position is sizing.position_pct of equity (max 0.10). Costs are 0.15 % per fill.
 
 Allowed settings (path: type and range):

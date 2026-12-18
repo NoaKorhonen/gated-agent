@@ -46,6 +46,6 @@ rotation:
   # entry blocks and the signal/time exits; the 8 % stop and atr_stop still apply.
   enabled: false
   lookback_days: 126      # 20-252 (about 6 months)
-  top_k: 3                # 1-8
+  top_k: 3                # 2-8; each holding is 1/top_k of equity (max 50 %)
   rebalance_days: 21      # 5-63 (about monthly)
   abs_momentum: true

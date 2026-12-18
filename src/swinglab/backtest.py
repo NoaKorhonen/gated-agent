@@ -83,8 +83,10 @@ def run_backtest(
     pf = Portfolio(
         cash=limits["capital"]["initial_cash"],
         commission_pct=limits["costs"]["commission_pct"],
-        # the rules may size smaller than the locked cap, never larger
-        max_position_pct=min(risk["max_position_pct"], rules["sizing"]["position_pct"]),
+        # swing mode: the rules may size smaller than the locked cap, never larger.
+        # rotation mode: equal weight 1/top_k, never above the locked rotation cap.
+        max_position_pct=(min(risk["rotation_max_position_pct"], 1 / rot["top_k"]) if rot["enabled"]
+                          else min(risk["max_position_pct"], rules["sizing"]["position_pct"])),
         max_positions=risk["max_positions"],
         stop_loss_pct=risk["stop_loss_pct"],
     )

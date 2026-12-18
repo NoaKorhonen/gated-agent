@@ -44,8 +44,9 @@ SCHEMA: dict = {
     "sizing": {"position_pct": (float, 0.02, 0.10)},  # never above the locked 10 % cap
     # Momentum rotation: every rebalance_days, hold the top_k assets by lookback_days return
     # (only those that rose, if abs_momentum). When enabled it REPLACES the entry blocks and the
-    # signal/time exits; the locked 8 % stop and the optional ATR stop still apply.
-    "rotation": {"enabled": BOOL, "lookback_days": (int, 20, 252), "top_k": (int, 1, 8),
+    # signal/time exits; the locked 8 % stop and the optional ATR stop still apply. Each position is
+    # 1/top_k of equity, capped by the locked risk.rotation_max_position_pct (0.50 -> at least 2 assets).
+    "rotation": {"enabled": BOOL, "lookback_days": (int, 20, 252), "top_k": (int, 2, 8),
                  "rebalance_days": (int, 5, 63), "abs_momentum": BOOL},
 }
 # Optional for configs written before the block existed (logs, pending proposals): absent = off.
