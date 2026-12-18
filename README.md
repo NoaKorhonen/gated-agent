@@ -10,7 +10,7 @@ The point of this project is honest measurement, not returns. "No rule beats the
 costs" is a valid, reportable result.
 
 Status: **phases 1–3 done** (engine; walk-forward and benchmarks; LLM researcher with gates and
-human approval). **Phase 4 is built; variants A–B (local) are running, C–D (cloud) are not run: no paid API spend**; phase 5 (polish) is still to come.
+human approval). **Phase 4 is built; local variants A–D (Qwen 9B, Gemma 26B MoE) are running, cloud variants E–F are not run: no paid API spend**; phase 5 (polish) is still to come.
 
 ## Reproduce from scratch
 
@@ -127,13 +127,15 @@ information per trial, so the total number of trials is reported everywhere.
 |---|---|---|
 | A | local: Qwen 3.5 9B (LM Studio) | yes |
 | B | local: Qwen 3.5 9B | no |
-| C | cloud: Claude Opus 5.5 (Anthropic API) | yes — **not run** |
-| D | cloud: Claude Opus 5.5 | no — **not run** |
+| C | local MoE: Gemma 4 26B-A4B (26B total, ~4B active per token) | yes |
+| D | local MoE: Gemma 4 26B-A4B | no |
+| E | cloud: Claude Opus 5.5 (Anthropic API) | yes — **not run** |
+| F | cloud: Claude Opus 5.5 | no — **not run** |
 
-**C and D were not run.** The project owner decided against any paid API spend (estimated
+**E and F (Claude) were not run.** In their place, C and D compare a small dense model (Qwen,
+9B) with a larger mixture-of-experts model (Gemma), both free and local. The project owner decided against any paid API spend (estimated
 $10–15 for 10 repeats of each). The Claude client is built and unit-tested against a fake SDK,
-but has never made a real call. So this phase answers only "does the harness matter?" for one
-local model, not "local vs. cloud". To run them later: uncomment C and D in
+but has never made a real call. So this phase does not answer "local vs. cloud". To run them later: uncomment E and F in
 `config/experiment.yaml`, sign in (`ant auth login` or `ANTHROPIC_API_KEY`), run `experiment`.
 
 "Harness" = system instructions, the menu of allowed settings, a JSON schema the server
@@ -142,7 +144,7 @@ task and the same numbers in one plain prompt, one attempt, no schema. The gates
 locked period are identical for all four: they are not part of what is being compared.
 
 ```bash
-uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A, B)
+uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A-D)
 uv run python -m swinglab experiment --variants A,B  # only the local ones
 uv run python -m swinglab experiment-report          # -> reports/phase4/report.md
 uv run python -m swinglab.final_eval                 # dry run: says what it would test

@@ -13,6 +13,16 @@ llms:
     timeout_s: 900
     price_in_per_mtok: 0.0       # USD; electricity not counted
     price_out_per_mtok: 0.0
+  local_moe:
+    provider: openai_compatible
+    base_url: http://localhost:1234/v1
+    model: google/gemma-4-26b-a4b-qat  # mixture-of-experts: 26B total, ~4B active per token
+    temperature: 0.2               # load with GPU offload max and context 16384 (~16.3 GiB);
+    seed: 100                      # it does not fit beside Qwen, so C/D run after A/B
+    max_tokens: 8000
+    timeout_s: 900
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
   cloud:
     provider: anthropic          # credentials: `ant auth login` or ANTHROPIC_API_KEY, never a file
     model: claude-opus-5-5
@@ -25,7 +35,9 @@ llms:
 variants:
   A: {llm: local, harness: true}
   B: {llm: local, harness: false}
-# C and D (Claude) are NOT run: the owner decided against any paid API spend (2026-12-18).
+  C: {llm: local_moe, harness: true}
+  D: {llm: local_moe, harness: false}
+# Claude variants are NOT run: the owner decided against any paid API spend (2026-12-18).
 # The client is built and tested; to run them later, uncomment (est. $10-15 for 10 repeats each).
-#  C: {llm: cloud, harness: true}
-#  D: {llm: cloud, harness: false}
+#  E: {llm: cloud, harness: true}
+#  F: {llm: cloud, harness: false}
