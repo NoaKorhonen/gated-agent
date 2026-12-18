@@ -282,6 +282,14 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 
 ### Transparency notes
 
+- **Human trial, 2026-12-18 (owner's question: "what if the holding limit is removed?").** I
+  backtested `exit.max_hold_days` = 20 / 35 / 60 / 120 / 250 / no limit on the whole dev period
+  (2012–2023, which includes the agent's validation years), bypassing the 1–60 menu range for
+  the last three. Result: −0.6 % / +7.3 % / +9.1 % / +12.3 % / +12.9 % / +12.9 % total
+  (no limit ≈ +1.0 % a year), vs. SPY +348 %. Rules were not changed. This is a look at the
+  validation years by a human, so it counts as extra trials and weakens validation as evidence
+  for hold-length proposals; the locked period was not touched.
+
 - During the one-time data quality check (NaNs, broken bars, split adjustment) I printed
   full-period summary stats, which include the locked period's largest daily moves. No strategy
   results were computed on the locked period.
