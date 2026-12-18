@@ -142,6 +142,9 @@ How the engine works:
 - Exit (next open): RSI above exit.rsi_above, or (if trend_break) fast EMA below slow EMA, or
   holding time >= max_hold_days. A fixed stop 8 % below entry always applies; exit.atr_stop
   adds a trailing stop that can only tighten it.
+- Alternative mode, rotation.enabled: every rotation.rebalance_days days, hold the top_k assets by
+  their lookback_days return (only those that rose, if abs_momentum). It replaces the entry
+  blocks and the signal/time exits; the stops still apply.
 - Each position is sizing.position_pct of equity (max 0.10). Costs are 0.15 % per fill.
 
 Allowed settings (path: type and range):

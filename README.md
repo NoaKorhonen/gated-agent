@@ -246,6 +246,7 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
   | `exit.atr_stop` | `enabled`, `period`, `multiplier` | trailing stop; can only be *tighter* than the locked 8 % stop |
   | `exit.max_hold_days` | range widened to 1–60 | |
   | `sizing.position_pct` | 0.02–0.10 | can never exceed the locked 10 % cap |
+  | `rotation` | `enabled`, `lookback_days` 20–252, `top_k` 1–8, `rebalance_days` 5–63, `abs_momentum` | momentum rotation: every N days hold the top-k assets by past return; replaces entry blocks and signal/time exits, stops still apply. Added after phase 4 (owner's request), so the A–D experiment did not have it |
 
   Still locked (agent can never touch): costs, 10 % cap, 8 % hard stop, max positions, data split,
   backtester, evaluation, logs.

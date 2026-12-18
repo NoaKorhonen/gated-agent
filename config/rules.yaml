@@ -1,7 +1,7 @@
 # Strategy rules. This is the ONLY file the agent may propose changes to (phase 3).
 # It is a menu of pre-built, tested blocks: the agent picks values, it never writes code.
 # Baseline: buy pullbacks inside an uptrend, exit on trend break, overbought or time.
-# New blocks (bollinger, momentum, atr_stop) are off, so the phase 1-2 baseline is unchanged.
+# New blocks (bollinger, momentum, atr_stop, rotation) are off, so the phase 1-2 baseline is unchanged.
 
 entry:
   # all ENABLED blocks must be true on day t; the order fills at day t+1 open
@@ -39,3 +39,13 @@ exit:
 
 sizing:
   position_pct: 0.10      # share of equity per new position (0.02-0.10, locked cap 0.10)
+
+rotation:
+  # momentum rotation: every rebalance_days trading days, hold the top_k assets ranked by their
+  # lookback_days return (only assets that rose, if abs_momentum). When enabled it REPLACES the
+  # entry blocks and the signal/time exits; the 8 % stop and atr_stop still apply.
+  enabled: false
+  lookback_days: 126      # 20-252 (about 6 months)
+  top_k: 3                # 1-8
+  rebalance_days: 21      # 5-63 (about monthly)
+  abs_momentum: true
