@@ -1,9 +1,9 @@
 """Minimal LLM client for any OpenAI-compatible /v1/chat/completions server (LM Studio, Ollama...).
 
 Why no SDK: one HTTP POST is all we need, and stdlib urllib keeps the dependency list short
-and the request fully visible. A cloud model is added in phase 4 by writing one more class
-with the same `chat()` / `settings` interface; its key comes from an environment variable
-named in config/llm.yaml, never from a file.
+and the request fully visible. The cloud model (Claude) is one more class with the same
+`chat()` / `settings` interface, in claude_client.py; its credentials come from the
+environment, never from a file.
 
 The client knows nothing about trading: it sends text and returns text plus metadata that
 is written to every log line (model, settings, tokens, latency).
@@ -95,6 +95,10 @@ def make_client(cfg: dict):
     if provider == "openai_compatible":
         return OpenAICompatibleClient(cfg["base_url"], cfg["model"], cfg.get("temperature", 0.2), cfg.get("seed", 0),
                                       cfg.get("max_tokens", 4096), cfg.get("timeout_s", 600), cfg.get("api_key_env"))
+    if provider == "anthropic":
+        from swinglab.agent.claude_client import ClaudeClient  # imported only when used
+        return ClaudeClient(cfg["model"], cfg.get("max_tokens", 16000), cfg.get("effort", "high"),
+                            cfg.get("fallbacks"), cfg.get("timeout_s", 600))
     raise ValueError(f"unknown LLM provider {provider!r}")
 
 
