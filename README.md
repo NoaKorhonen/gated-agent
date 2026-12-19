@@ -218,10 +218,44 @@ so it used 3 of its 5 trials (132 trials in total now).
 | 7 | `exit.atr_stop` on, multiplier 2.5 | rejected at the research gate |
 | 8 | `exit.max_hold_days = 35` | passed all gates, waiting for human approval in `pending/` |
 
-- **The agent did not try rotation**, so rotation is still untested on real data.
+- **The agent did not try rotation**, so the owner asked for one direct test (next section).
 - Trial 8 is the same change variant A found in phase 4. It is the same data and the same gates,
   so it is not independent confirmation. Research-year gain is only +0.02 pp a year; the
   validation gain (+1.26 pp) comes mostly from one year of the four.
+
+### Rotation, tested once with its default settings (human trial, 2026-12-19)
+
+Top 3 of 8 ETFs by 126-day return, re-ranked every 21 trading days, equal weight. The settings were
+fixed before the run and not tuned afterwards. It is trial 9 in `logs/proposals.jsonl` (133 trials
+in total), run with `scripts/rotation_trial.py` through the same gates as the agent's proposals.
+
+**Verdict: rejected at the asset gate.** Rules unchanged, locked period not opened.
+
+| gate | result |
+|---|---|
+| research years | pass: +3.5 pp a year, better in 4 of 6 |
+| validation years | pass: +2.9 pp a year, better in 3 of 4 |
+| assets | **fail: better in 2 of 8 ETFs, more than half required** |
+
+Whole dev period (2012-01-03 – 2023-12-01, after costs; computed after the verdict):
+
+| | total return | per year | max drawdown | avg invested |
+|---|---|---|---|---|
+| current rules | −0.6 % | −0.0 % | −9 % | 28 % |
+| **rotation** | **+71 %** | **+4.6 %** | **−29 %** | **86 %** |
+| equal-weight buy & hold | +136 % | +7.5 % | −29 % | 100 % |
+| SPY buy & hold | +348 % | +13.4 % | −34 % | 100 % |
+
+- **Better than the current rules, still worse than doing nothing.** Holding all eight ETFs
+  returned almost twice as much with the same drawdown.
+- **Much of the gain over the current rules goes with being invested** (86 % vs. 28 %), so it is not
+  evidence that the ranking picks winners.
+- **The validation gain depends on one asset.** USO (oil) made about +11,200 in those years and
+  all eight ETFs together about +7,700: without USO the total is negative.
+- **The asset gate has a flaw this test exposed.** It counts only closed positions and ignores
+  those still open at year-end, which matters more for rotation. Counted with open positions,
+  rotation is better in 3 of 8 ETFs, so the verdict is the same. The gate is not fixed yet, and
+  earlier asset-gate results have the same flaw.
 
 ## How it works (phase 1)
 
