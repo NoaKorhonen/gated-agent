@@ -1,5 +1,7 @@
 # swing-lab
 
+**English** | [Suomi](README.fi.md)
+
 **Can a language model improve a trading strategy, if you measure it honestly?**
 In this project: no. The model found changes that passed every test on the development data,
 and none of them held up on three years of data that had been locked away from the start.
@@ -8,8 +10,6 @@ Simple rules make every trade. A local LLM only suggests changes to one settings
 decides whether a suggestion is good enough to show to a human.
 
 > **Paper portfolio only. Not investment advice.** No broker connection and no real orders.
-
-*[Tiivistelmä suomeksi](#tiivistelmä-suomeksi)*
 
 ## Result
 
@@ -152,23 +152,12 @@ short path such as `C:\venvs\swinglab` before `uv sync`.
 - **During the first data check I saw the largest daily price moves of the locked period.** No strategy
   results were calculated on it before the opening.
 
-## Tiivistelmä suomeksi
+## How it was made
 
-**Voiko kielimalli parantaa kaupankäyntisääntöjä, kun tulos mitataan rehellisesti?** Tässä
-projektissa ei voinut. Malli löysi muutoksia, jotka läpäisivät kaikki kehitysdatan testit, mutta
-yksikään ei toiminut kolmen vuoden datalla, joka oli lukittu sivuun alusta asti.
-
-- **Työnjako:** yksinkertaiset säännöt tekevät kaikki kaupat. Paikallinen kielimalli ehdottaa vain
-  muutoksia asetustiedostoon, koodi testaa ne ja ihminen päättää.
-- **Lukittu jakso (12/2023–11/2026), kulujen jälkeen:** nykyiset säännöt +14,7 %, mallin ehdotukset
-  +12,1…+14,1 % ja SPY-indeksirahasto +66,6 %.
-- **Valjaiden vaikutus:** ohjeet, JSON-skeema ja uudelleenyritykset nostivat käyttökelpoisten
-  vastausten osuuden 78 prosentista sataan ja lyhensivät malliajan noin kolmasosaan. Ehdotuksista
-  ne eivät tehneet parempia.
-- **Mitä projekti näyttää:** testattua Python-koodia, kielimallin turvallista rajaamista ja koeasetelman,
-  joka paljastaa ylisovittamisen sen sijaan, että piilottaisi sen.
-
-Vain paperisalkku. Ei sijoitusneuvontaa.
+This project was built with Claude Code, an AI coding assistant, which wrote the code and the
+documentation. I set the goal and the constraints, and decided on the instruments, the risk limits,
+which experiments to run and when to open the locked period. Commits made with AI carry a
+`Co-Authored-By` line.
 
 ## License
 
