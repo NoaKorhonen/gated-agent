@@ -20,7 +20,7 @@ with the full trial budget from the same base rules and an empty history. Values
 
 ## Notes
 
-- **Total trials so far: 129** (100 in this experiment, 5
+- **Total trials so far: 132** (100 in this experiment, 8
   in `research` runs, 24 in stopped runs that are not compared here). Every one is in a hash-chained log; the more trials, the more likely
   a lucky survivor, which is why the locked period exists.
 - "Passes validation gate" = the proposal also beat the current rules on the validation years

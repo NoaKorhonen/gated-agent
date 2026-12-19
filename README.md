@@ -168,7 +168,7 @@ What it does not show:
 roughly 8 tokens/s. 9 of the 18 were invalid, all because the model used its whole 8,000-token
 budget on hidden reasoning. The estimate for the rest was 30+ hours. The partial logs are in
 `experiments/phase4_stopped/`, and 6 trials from an earlier run with a wrong context size are in
-`experiments/phase4_aborted/`. They are not compared, but they count toward the trial total (129).
+`experiments/phase4_aborted/`. They are not compared, but they count toward the trial total (129 at the end of phase 4).
 
 The Claude client is unit-tested against a fake SDK but has never made a real call. To run C–F
 later, uncomment them in `config/experiment.yaml` (E and F cost an estimated $10–15 for 10 repeats
@@ -206,6 +206,22 @@ Design choices:
   input / output tokens); hidden thinking counts as output.
 - **Credentials** never enter the repo: the Anthropic SDK reads them from `ant auth login` or
   the `ANTHROPIC_API_KEY` environment variable. The local model costs $0 (electricity not counted).
+
+## After phase 4: first research round with rotation in the menu (2026-12-19)
+
+Qwen 3.5 9B, harness on, normal `research` run. The round stops at the first accepted proposal,
+so it used 3 of its 5 trials (132 trials in total now).
+
+| trial | change | result |
+|---|---|---|
+| 6 | `exit.trend_break = false` | rejected at the research gate |
+| 7 | `exit.atr_stop` on, multiplier 2.5 | rejected at the research gate |
+| 8 | `exit.max_hold_days = 35` | passed all gates, waiting for human approval in `pending/` |
+
+- **The agent did not try rotation**, so rotation is still untested on real data.
+- Trial 8 is the same change variant A found in phase 4. It is the same data and the same gates,
+  so it is not independent confirmation. Research-year gain is only +0.02 pp a year; the
+  validation gain (+1.26 pp) comes mostly from one year of the four.
 
 ## How it works (phase 1)
 

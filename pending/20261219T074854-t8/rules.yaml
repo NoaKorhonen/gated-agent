@@ -1,0 +1,39 @@
+# Proposed by the researcher agent; applied only by `python -m swinglab approve`.
+entry:
+  trend:
+    enabled: true
+    fast_ema: 20
+    slow_ema: 50
+  rsi:
+    enabled: true
+    period: 14
+    min: 35
+    max: 55
+  volume:
+    enabled: true
+    period: 20
+    min_ratio: 0.8
+  bollinger:
+    enabled: false
+    period: 20
+    num_std: 2.0
+  momentum:
+    enabled: false
+    lookback_days: 60
+    min_return: 0.0
+exit:
+  rsi_above: 75
+  trend_break: true
+  max_hold_days: 35
+  atr_stop:
+    enabled: false
+    period: 14
+    multiplier: 3.0
+sizing:
+  position_pct: 0.1
+rotation:
+  enabled: false
+  lookback_days: 126
+  top_k: 3
+  rebalance_days: 21
+  abs_momentum: true
