@@ -50,6 +50,31 @@ def chart_equity(eq: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def chart_final(eq: pd.DataFrame, path: Path) -> None:
+    """Locked period: benchmarks in colour, the rules in blue, candidates as thin blue lines."""
+    idx = eq / eq.iloc[0] * 100
+    idx.index = pd.to_datetime(idx.index)
+    main = {"SPY": ("SPY buy & hold", ORANGE), "equal weight": ("Equal-weight buy & hold", AQUA),
+            "current rules": ("Current rules", BLUE)}
+    fig, ax = plt.subplots(figsize=(9, 4.5), dpi=150)
+    for col in idx:
+        name, color = main.get(col, (col, BLUE))
+        thin = col not in main
+        ax.plot(idx.index, idx[col], color=color, linewidth=1 if thin else 2, alpha=0.5 if thin else 1)
+    gap, y = (idx.max().max() - idx.min().min()) * 0.05, None
+    for col in idx.iloc[-1].sort_values().index:  # push labels apart, lowest first
+        y = idx[col].iloc[-1] if y is None else max(idx[col].iloc[-1], y + gap)
+        ax.annotate(f"{main.get(col, (col,))[0]}  {idx[col].iloc[-1] - 100:+.1f}%", (idx.index[-1], y),
+                    xytext=(6, 0), textcoords="offset points", va="center", color=TEXT, fontsize=9)
+    ax.set_title(f"Locked period {idx.index[0]:%Y-%m} to {idx.index[-1]:%Y-%m}: growth of 100 (after costs)",
+                 loc="left", color=TEXT, fontsize=11)
+    _style(ax)
+    fig.tight_layout()
+    fig.subplots_adjust(right=0.73)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def chart_random(rand: pd.DataFrame, strategy_return: float, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 4), dpi=150)
     ax.hist(rand["total_return"] * 100, bins=40, color=BLUE, edgecolor="white", linewidth=1)

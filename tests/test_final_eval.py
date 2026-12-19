@@ -2,6 +2,7 @@
 
 import copy
 
+import pandas as pd
 import pytest
 
 from swinglab import backtest, final_eval, logbook
@@ -67,3 +68,35 @@ def test_candidate_survives_only_if_strictly_better_than_its_base(setup):
     out = run(setup, [same])
     c = out["candidates"][0]
     assert c["return"] == c["base_return"] and c["survives"] is False
+
+
+def test_candidate_list_is_applied_to_the_current_rules(tmp_path, rules_cfg):
+    p = tmp_path / "c.yaml"
+    p.write_text("candidates:\n  - {name: hold 9, changes: [{path: exit.max_hold_days, value: 9}]}\n")
+    c = final_eval.load_candidates(p, rules_cfg)
+    assert [x["name"] for x in c] == ["hold 9"]
+    assert c[0]["rules"]["exit"]["max_hold_days"] == 9 and c[0]["base_rules"] == rules_cfg
+    assert rules_cfg["exit"]["max_hold_days"] != 9  # the original is not modified
+
+
+def test_candidate_list_rejects_duplicates_and_bad_values(tmp_path, rules_cfg):
+    p = tmp_path / "c.yaml"
+    one = "  - {name: x, changes: [{path: exit.max_hold_days, value: 9}]}\n"
+    p.write_text("candidates:\n" + one + one)
+    with pytest.raises(ValueError, match="duplicate"):
+        final_eval.load_candidates(p, rules_cfg)
+    p.write_text("candidates:\n  - {name: x, changes: [{path: exit.max_hold_days, value: 999}]}\n")
+    with pytest.raises(ValueError):
+        final_eval.load_candidates(p, rules_cfg)
+
+
+def test_everything_needed_is_saved_in_the_single_opening(setup):
+    better = copy.deepcopy(setup["rules"])
+    better["exit"]["max_hold_days"] = 9
+    out = run(setup, [{"name": "hold 9", "rules": better, "base_rules": setup["rules"]}])
+    assert out["candidates"][0]["metrics"]["max_drawdown"] <= 0
+    assert out["spy_metrics"]["total_return"] == pytest.approx(out["spy_buy_hold"])
+    eq = pd.read_csv(setup["out"] / "equity.csv", index_col=0)
+    assert list(eq.columns) == ["current rules", "hold 9", "SPY", "equal weight"]
+    assert eq.index[0] == setup["splits"]["locked_test"]["start"]
+    assert (setup["out"] / "equity.png").stat().st_size > 0

@@ -1,0 +1,12 @@
+# What the one-time locked test evaluates, besides the current config/rules.yaml.
+# Fixed and committed BEFORE the locked period was opened (2026-12-19).
+#
+# These are the distinct proposals that pass all four dev gates with the corrected asset gate
+# (scripts/recheck_gates.py). All three are the same idea: hold positions longer.
+# Rotation is not here because it failed a dev gate.
+#
+# A proposal "survives" only if it returns more than the current rules on the locked period.
+candidates:
+  - {name: hold 35 days, changes: [{path: exit.max_hold_days, value: 35}]}
+  - {name: hold 40 days, changes: [{path: exit.max_hold_days, value: 40}]}
+  - {name: hold 60 days, changes: [{path: exit.max_hold_days, value: 60}]}
