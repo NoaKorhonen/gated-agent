@@ -19,7 +19,8 @@ costs:
   slippage_pct: 0.0005         # 0.05 % adverse price move on every fill
 
 risk:
-  max_position_pct: 0.10       # max 10 % of equity per instrument at entry
+  max_position_pct: 0.10       # max 10 % of equity per instrument at entry (swing mode)
+  rotation_max_position_pct: 0.50  # rotation mode: equal weight 1/top_k, never above this (owner, 2026-12-18)
   max_positions: 10
   stop_loss_pct: 0.08          # stop 8 % below entry fill price
   allow_short: false

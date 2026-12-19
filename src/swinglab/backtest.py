@@ -19,7 +19,7 @@ import pandas as pd
 
 from swinglab.indicators import atr
 from swinglab.portfolio import Portfolio
-from swinglab.rules import compute_signals, validate_rules
+from swinglab.rules import compute_signals, rotation_cfg, rotation_signals, validate_rules
 
 FILL_COLUMNS = ["date", "asset", "side", "shares", "price", "commission", "reason"]
 
@@ -60,8 +60,14 @@ def run_backtest(
     for a in assets[1:]:
         calendar = calendar.intersection(data[a].index)
     bars = {a: data[a].loc[calendar] for a in assets}
+    rot = rotation_cfg(rules)
+    if rot["enabled"]:
+        max_hold = len(calendar)  # rotation holds until the asset drops out of the top k
     if signals is None:
-        signals = {a: compute_signals(bars[a], rules) for a in assets}
+        if rot["enabled"]:
+            signals = rotation_signals(pd.DataFrame({a: bars[a]["close"] for a in assets}), rot)
+        else:
+            signals = {a: compute_signals(bars[a], rules) for a in assets}
     sig = {a: signals[a].loc[calendar] for a in assets}
 
     # numpy arrays for speed and to make positional (no look-ahead) access explicit
@@ -77,8 +83,10 @@ def run_backtest(
     pf = Portfolio(
         cash=limits["capital"]["initial_cash"],
         commission_pct=limits["costs"]["commission_pct"],
-        # the rules may size smaller than the locked cap, never larger
-        max_position_pct=min(risk["max_position_pct"], rules["sizing"]["position_pct"]),
+        # swing mode: the rules may size smaller than the locked cap, never larger.
+        # rotation mode: equal weight 1/top_k, never above the locked rotation cap.
+        max_position_pct=(min(risk["rotation_max_position_pct"], 1 / rot["top_k"]) if rot["enabled"]
+                          else min(risk["max_position_pct"], rules["sizing"]["position_pct"])),
         max_positions=risk["max_positions"],
         stop_loss_pct=risk["stop_loss_pct"],
     )

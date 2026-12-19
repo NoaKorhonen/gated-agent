@@ -14,6 +14,7 @@ rejected loudly. SCHEMA is also what the agent's JSON schema and prompt are gene
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -41,7 +42,19 @@ SCHEMA: dict = {
         "atr_stop": {"enabled": BOOL, "period": (int, 2, 50), "multiplier": (float, 0.5, 10)},
     },
     "sizing": {"position_pct": (float, 0.02, 0.10)},  # never above the locked 10 % cap
+    # Momentum rotation: every rebalance_days, hold the top_k assets by lookback_days return
+    # (only those that rose, if abs_momentum). When enabled it REPLACES the entry blocks and the
+    # signal/time exits; the locked 8 % stop and the optional ATR stop still apply. Each position is
+    # 1/top_k of equity, capped by the locked risk.rotation_max_position_pct (0.50 -> at least 2 assets).
+    "rotation": {"enabled": BOOL, "lookback_days": (int, 20, 252), "top_k": (int, 2, 8),
+                 "rebalance_days": (int, 5, 63), "abs_momentum": BOOL},
 }
+# Optional for configs written before the block existed (logs, pending proposals): absent = off.
+ROTATION_OFF = {"enabled": False, "lookback_days": 126, "top_k": 3, "rebalance_days": 21, "abs_momentum": True}
+
+
+def rotation_cfg(cfg: dict) -> dict:
+    return cfg.get("rotation", ROTATION_OFF)
 
 
 def _check(node, schema, path: str) -> None:
@@ -73,14 +86,14 @@ def _check(node, schema, path: str) -> None:
 
 def validate_rules(cfg: dict) -> dict:
     """Raise RulesError if cfg is not a valid rules config; return it unchanged otherwise."""
-    _check(cfg, SCHEMA, "")
+    _check({"rotation": ROTATION_OFF} | cfg, SCHEMA, "")
     e = cfg["entry"]
     if e["trend"]["fast_ema"] >= e["trend"]["slow_ema"]:
         raise RulesError("entry.trend: fast_ema must be < slow_ema")
     if e["rsi"]["min"] >= e["rsi"]["max"]:
         raise RulesError("entry.rsi: min must be < max")
-    if not any(block["enabled"] for block in e.values()):
-        raise RulesError("entry: at least one entry block must be enabled")
+    if not rotation_cfg(cfg)["enabled"] and not any(block["enabled"] for block in e.values()):
+        raise RulesError("entry: at least one entry block must be enabled (or rotation)")
     return cfg
 
 
@@ -140,3 +153,23 @@ def compute_signals(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
         exit_ = exit_ | (f["ema_fast"] < f["ema_slow"])
 
     return pd.DataFrame({"entry": entry.astype(bool), "exit": exit_.fillna(False).astype(bool)}, index=df.index)
+
+
+def rotation_signals(closes: pd.DataFrame, rot: dict) -> dict[str, pd.DataFrame]:
+    """Cross-asset entry/exit signals for momentum rotation (closes: dates x assets).
+
+    Rebalance days are every `rebalance_days` trading days, counted from the first day with a
+    full lookback. On a rebalance day t the ranking uses closes up to t only; orders fill at
+    t+1 open like every other signal. Between rebalance days nothing changes.
+    """
+    lb, k = rot["lookback_days"], rot["top_k"]
+    mom = closes / closes.shift(lb) - 1
+    pos = np.arange(len(closes))
+    rebal = (pos >= lb) & ((pos - lb) % rot["rebalance_days"] == 0)
+    rank = mom.rank(axis=1, ascending=False, method="first")
+    target = (rank <= k) & mom.notna()
+    if rot["abs_momentum"]:
+        target &= mom > 0
+    r = pd.Series(rebal, index=closes.index)
+    return {a: pd.DataFrame({"entry": r & target[a], "exit": r & ~target[a]}, index=closes.index)
+            for a in closes.columns}
