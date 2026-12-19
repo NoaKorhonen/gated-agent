@@ -1,0 +1,125 @@
+{
+  "locked_period": {
+    "start": "2023-12-04",
+    "end": "2026-11-30"
+  },
+  "current_rules": {
+    "start": "2023-12-04",
+    "end": "2026-11-30",
+    "total_return": 0.14698362042861612,
+    "cagr": 0.04693707529533797,
+    "max_drawdown": -0.06735224672696005,
+    "sharpe": 0.7969107521870846,
+    "n_round_trips": 163,
+    "avg_exposure": 0.3442390168801135
+  },
+  "spy_buy_hold": 0.6655809564589208,
+  "spy_metrics": {
+    "start": "2023-12-04",
+    "end": "2026-11-30",
+    "total_return": 0.6655809564589208,
+    "cagr": 0.18606604414925498,
+    "max_drawdown": -0.1872980533381663,
+    "sharpe": 1.1562519222046934,
+    "n_round_trips": 0
+  },
+  "equal_weight_buy_hold": 0.6293224662170345,
+  "equal_weight_metrics": {
+    "start": "2023-12-04",
+    "end": "2026-11-30",
+    "total_return": 0.6293224662170345,
+    "cagr": 0.17736656189882138,
+    "max_drawdown": -0.21564290374866724,
+    "sharpe": 1.0493924725316,
+    "n_round_trips": 0
+  },
+  "per_asset_buy_hold": {
+    "EEM": 0.646107425677976,
+    "GLD": 0.7677748033865843,
+    "QQQ": 0.7382401356738122,
+    "SLV": 0.7387630856145297,
+    "SPY": 0.6655809564589208,
+    "TLT": -0.014506251717462337,
+    "USO": 0.9964619925368188,
+    "VGK": 0.5152611021522697
+  },
+  "random_timing": {
+    "n_runs": 1000,
+    "median": 0.12154523514346882,
+    "p05": 0.02558274714738575,
+    "p95": 0.23697321687726694,
+    "p_value": 0.363
+  },
+  "candidates": [
+    {
+      "name": "hold 35 days",
+      "changes": [
+        {
+          "path": "exit.max_hold_days",
+          "value": 35
+        }
+      ],
+      "return": 0.13572904271928143,
+      "base_return": 0.14698362042861612,
+      "survives": false,
+      "metrics": {
+        "start": "2023-12-04",
+        "end": "2026-11-30",
+        "total_return": 0.13572904271928143,
+        "cagr": 0.043489739131669536,
+        "max_drawdown": -0.0954736387938997,
+        "sharpe": 0.6985416798250427,
+        "n_round_trips": 124,
+        "avg_exposure": 0.3855372738859542
+      }
+    },
+    {
+      "name": "hold 40 days",
+      "changes": [
+        {
+          "path": "exit.max_hold_days",
+          "value": 40
+        }
+      ],
+      "return": 0.12059405234371812,
+      "base_return": 0.14698362042861612,
+      "survives": false,
+      "metrics": {
+        "start": "2023-12-04",
+        "end": "2026-11-30",
+        "total_return": 0.12059405234371812,
+        "cagr": 0.038817779313910616,
+        "max_drawdown": -0.10622044920342111,
+        "sharpe": 0.6259126855263917,
+        "n_round_trips": 114,
+        "avg_exposure": 0.3942583741654195
+      }
+    },
+    {
+      "name": "hold 60 days",
+      "changes": [
+        {
+          "path": "exit.max_hold_days",
+          "value": 60
+        }
+      ],
+      "return": 0.1409006484738613,
+      "base_return": 0.14698362042861612,
+      "survives": false,
+      "metrics": {
+        "start": "2023-12-04",
+        "end": "2026-11-30",
+        "total_return": 0.1409006484738613,
+        "cagr": 0.04507663908238824,
+        "max_drawdown": -0.10508982699131564,
+        "sharpe": 0.710223031634311,
+        "n_round_trips": 99,
+        "avg_exposure": 0.41098064044480415
+      }
+    }
+  ],
+  "trials": {
+    "total": 133,
+    "detail": "9 research, 100 experiment, 24 in stopped runs"
+  }
+}
