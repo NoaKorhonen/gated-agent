@@ -33,6 +33,12 @@ llms:
     timeout_s: 600
     price_in_per_mtok: 4.0       # USD list price per million tokens, Nov 2026
     price_out_per_mtok: 20.0     # output includes hidden thinking tokens
+# Printed in the report. The table there shows the verdicts as logged during the run.
+note: >-
+  The asset gate was corrected on 2026-12-19 (it had ignored positions still open at year-end).
+  Re-evaluated with the fix, `exit.max_hold_days = 40` (3 trials in B) changes from rejected to
+  accepted: B has 24 acceptances (48 % ± 30 %), 2 distinct ideas and 9 of 10 repeats with an
+  acceptance. A is unchanged. See `scripts/recheck_gates.py`.
 variants:
   A: {llm: local, harness: true}
   B: {llm: local, harness: false}

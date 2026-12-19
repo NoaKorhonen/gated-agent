@@ -134,13 +134,16 @@ information per trial, so the total number of trials is reported everywhere.
 
 ### Result (mean ± sample SD over 10 repeats of 5 trials)
 
+Acceptance numbers are re-evaluated with the asset gate as corrected on 2026-12-19; the verdicts
+logged during the run are in brackets where they differ.
+
 | | A: harness | B: no harness |
 |---|---|---|
 | valid answers | **100 % ± 0 %** | 78 % ± 18 % |
 | passes validation gate | 10 % ± 11 % | 48 % ± 30 % |
-| accepted (all 4 gates) | 8 % ± 10 % | 42 % ± 37 % |
-| accepted proposals, duplicates removed | **1 idea** (`max_hold_days` 35, 4 times) | **1 idea** (`max_hold_days` 60, 21 times) |
-| repeats with at least one acceptance | 4 of 10 | 6 of 10 |
+| accepted (all 4 gates) | 8 % ± 10 % | 48 % ± 30 % (42 % ± 37 %) |
+| accepted proposals, duplicates removed | **1 idea** (`max_hold_days` 35, 4 times) | **2 ideas** (`max_hold_days` 60, 21 times; 40, 3 times) (1 idea) |
+| repeats with at least one acceptance | 4 of 10 | 9 of 10 (6 of 10) |
 | distinct valid proposals | 29 of 50 | 7 of 39 |
 | model time per repeat | 266 s ± 75 s | 779 s ± 66 s |
 
@@ -150,11 +153,11 @@ What this shows:
 - **The harness makes the model reliable and faster.** Every answer was usable, in about a third
   of the model time. All 11 invalid answers in B were cut off at 8,000 tokens while the model was
   still thinking; B has no retry. A was cut off twice and recovered on retry.
-- **It did not make the proposals better.** B's acceptance share is higher, but all 21
-  acceptances are the same change. B kept re-proposing an idea that had already been accepted;
-  A moved on to new ones, and most of those failed. Counted per repeat (6 vs. 4 of 10), the
-  difference is too small to call.
-- **Both found the same thing: hold positions longer.** That is one finding, not 25.
+- **It did not make the proposals better, and may have made them worse.** B got at least one
+  acceptance in 9 of 10 repeats, A in 4 of 10 (Fisher's exact test, two-sided p ≈ 0.06: suggestive,
+  not conclusive). B's acceptance *share* overstates the gap, because B kept re-proposing a change
+  that had already been accepted, while A moved on to new ideas and most of those failed.
+- **Both found the same thing: hold positions longer.** That is one finding, not 28.
 - **The gain is small and weakly supported.** On the validation years the changes add
   +1.3 pp (35 days) and +1.5 pp (60 days) a year, mostly from one year of the four. 60 is the top
   of the allowed range, so the sensitivity gate could only test the neighbour below it (54).
@@ -254,8 +257,26 @@ Whole dev period (2012-01-03 – 2023-12-01, after costs; computed after the ver
   all eight ETFs together about +7,700: without USO the total is negative.
 - **The asset gate has a flaw this test exposed.** It counts only closed positions and ignores
   those still open at year-end, which matters more for rotation. Counted with open positions,
-  rotation is better in 3 of 8 ETFs, so the verdict is the same. The gate is not fixed yet, and
-  earlier asset-gate results have the same flaw.
+  rotation is better in 3 of 8 ETFs, so the verdict is the same. Fixed the same day, see below.
+
+### Asset gate corrected, earlier results re-checked (2026-12-19)
+
+Positions still open at year-end are now valued at the last close. A test requires the eight ETFs'
+P&L to add up to the portfolio's change in value, in both modes. `scripts/recheck_gates.py`
+re-evaluates every logged proposal; the hash-chained logs keep the original verdicts.
+
+| proposal | before | after |
+|---|---|---|
+| `max_hold_days = 40` (3 trials in phase 4, 6 in stopped runs) | rejected, 4 of 8 | **passes all gates, 6 of 8** |
+| `max_hold_days = 35` (including the pending proposal) | accepted, 6 of 8 | accepted, 6 of 8 |
+| `max_hold_days = 60` | accepted, 6 of 8 | accepted, 7 of 8 |
+| rotation | rejected, 2 of 8 | rejected, 3 of 8 |
+| `volume.min_ratio = 1.2` | rejected, 4 of 8 | rejected, 4 of 8 |
+
+- The bug was found because a result looked wrong, not by a test. The fix was made after seeing
+  results, but it is a measurement error, and it did not rescue the proposal that exposed it.
+- It cannot be undone completely: during the runs the model saw the old verdicts in its history
+  and a per-asset table with the same omission, so its later proposals might have differed.
 
 ## How it works (phase 1)
 

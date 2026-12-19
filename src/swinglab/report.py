@@ -203,6 +203,7 @@ def write_experiment_report(summary: dict, cfg: dict, out_dir: Path) -> Path:
             f"{ms(v, 'research_pass_share', pct0)} | {ms(v, 'validation_pass_share', pct0)} | "
             f"{ms(v, 'accepted_share', pct0)} | {ms(v, 'mean_research_gain', pp)} | "
             f"{ms(v, 'llm_seconds', lambda x: f'{x:.0f} s')} | {ms(v, 'cost_usd', lambda x: f'${x:.2f}')} |")
+    note = f"> **Correction:** {cfg['note']}\n\n" if cfg.get("note") else ""
     fallbacks = sum(r.get("fallback_used", 0) for v in summary["variants"].values() for r in v["repeats"])
     set_aside = summary.get("set_aside_trials", 0)
     total = summary["total_trials"] + summary.get("research_trials", 0) + set_aside
@@ -222,7 +223,7 @@ Experiment `{cfg['id']}`: {cfg['repeats']} independent repeats per variant, each
 with the full trial budget from the same base rules and an empty history. Values are
 **mean ± sample SD over repeats**. Shares are per trial.
 
-{chr(10).join(rows)}
+{note}{chr(10).join(rows)}
 
 ## Accepted proposals, duplicates removed
 

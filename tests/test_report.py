@@ -51,6 +51,7 @@ def test_experiment_report_shows_distinct_ideas_and_set_aside_trials(tmp_path):
            "accepted_total": 21, "accepted_repeats": 6,
            "accepted_ideas": [{"changes": {"exit.max_hold_days": 60}, "count": 21}]}
     summary = {"variants": {"B": var}, "total_trials": 10, "research_trials": 5, "set_aside_trials": 7}
-    text = write_experiment_report(summary, {"id": "t", "repeats": 2}, tmp_path).read_text(encoding="utf-8")
+    text = write_experiment_report(summary, {"id": "t", "repeats": 2, "note": "gate fixed"}, tmp_path).read_text(encoding="utf-8")
+    assert "**Correction:** gate fixed" in text
     assert "| B | 21 | 1 | 6 | `exit.max_hold_days = 60` (21x) |" in text
     assert "Total trials so far: 22" in text  # stopped runs still count as trials

@@ -6,6 +6,8 @@ Experiment `phase4`: 10 independent repeats per variant, each one research round
 with the full trial budget from the same base rules and an empty history. Values are
 **mean ± sample SD over repeats**. Shares are per trial.
 
+> **Correction:** The asset gate was corrected on 2026-12-19 (it had ignored positions still open at year-end). Re-evaluated with the fix, `exit.max_hold_days = 40` (3 trials in B) changes from rejected to accepted: B has 24 acceptances (48 % ± 30 %), 2 distinct ideas and 9 of 10 repeats with an acceptance. A is unchanged. See `scripts/recheck_gates.py`.
+
 | variant | model | harness | repeats | valid answer | valid on 1st try | passes research gate | passes validation gate | accepted (all 4 gates) | mean research-year gain | model time / repeat | cost / repeat |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A | qwen/qwen3.5-9b | yes | 10 | 100% ± 0% | 96% ± 8% | 18% ± 18% | 10% ± 11% | 8% ± 10% | -0.21 pp ± +0.13 pp | 266 s ± 75 s | $0.00 ± $0.00 |

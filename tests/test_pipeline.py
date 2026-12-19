@@ -1,12 +1,15 @@
 import json
 
+import pandas as pd
 import pytest
 import yaml
 
 from swinglab import logbook, pipeline
 from swinglab.pipeline import (
     approve, asset_pnl, neighbours, research_context, run_round, stage_assets, stage_sensitivity, stage_windows,
+    window_eval,
 )
+from swinglab.rules import ROTATION_OFF
 from tests.conftest import make_ohlcv
 from tests.test_proposer import FakeLLM, prop
 
@@ -55,13 +58,20 @@ def test_neighbours_move_numbers_and_stay_valid(rules_cfg):
     assert [n["entry"]["rsi"]["period"] for n in neighbours(tight, [{"path": "entry.rsi.period", "value": 2}], 0.1)] == [3]
 
 
-def test_asset_pnl_from_fills(universe, rules_cfg, limits_cfg):
-    from swinglab.backtest import run_backtest
+def test_asset_pnl_counts_open_positions():
+    fills = pd.DataFrame([("A", "buy", 10, 100.0, 1.0), ("A", "sell", 10, 110.0, 1.1), ("B", "buy", 5, 50.0, 0.5)],
+                         columns=["asset", "side", "shares", "price", "commission"])
+    pnl = asset_pnl(fills, {"A": 999.0, "B": 60.0})
+    assert pnl == pytest.approx({"A": 100 - 2.1, "B": 50 - 0.5})  # B is still held, valued at the last close
 
-    res = run_backtest(universe, rules_cfg, limits_cfg)
-    pnl = asset_pnl(res.fills)
-    sells = res.fills[res.fills["side"] == "sell"]
-    assert set(pnl) <= set(universe) and set(sells["asset"]) <= set(pnl)
+
+@pytest.mark.parametrize("rotation", [False, True])
+def test_window_pnl_by_asset_adds_up_to_the_equity_change(dev, rules_cfg, limits, rotation):
+    limits["risk"]["rotation_max_position_pct"] = 0.5
+    rules = rules_cfg | {"rotation": ROTATION_OFF | {"enabled": rotation, "top_k": 2}}
+    for r in window_eval(dev, rules, limits, [2017, 2019]):
+        start = limits["capital"]["initial_cash"]
+        assert sum(r["pnl"].values()) == pytest.approx(r["ret"] * start, abs=0.01)
 
 
 def test_context_is_anonymous(dev, rules_cfg, limits):

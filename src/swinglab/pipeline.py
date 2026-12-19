@@ -89,14 +89,22 @@ def neighbours(cand: dict, changes: list[dict], step: float) -> list[dict]:
 
 # ---------- evaluation ----------
 
-def asset_pnl(fills) -> dict:
-    """Realised P&L per asset after commissions (slippage is already in the fill prices)."""
-    cost, pnl = {}, {}
+def asset_pnl(fills, last_close: dict) -> dict:
+    """P&L per asset after commissions (slippage is already in the fill prices).
+
+    Positions still open at the end are valued at `last_close`, so the assets add up to the
+    change in equity. Leaving them out hid up to a whole year's gain of a held asset.
+    """
+    cost, shares, pnl = {}, {}, {}
     for f in fills.itertuples():
         if f.side == "buy":
             cost[f.asset] = f.shares * f.price + f.commission
+            shares[f.asset] = f.shares
         else:
             pnl[f.asset] = pnl.get(f.asset, 0.0) + f.shares * f.price - f.commission - cost.pop(f.asset)
+            shares.pop(f.asset)
+    for a, c in cost.items():  # still held
+        pnl[a] = pnl.get(a, 0.0) + float(shares[a] * last_close[a]) - c
     return pnl
 
 
@@ -117,7 +125,7 @@ def window_eval(dev, rules, limits, years) -> list[dict]:
             "exposure": float((1 - r.cash / r.equity).mean()),
             "exits": sells["reason"].value_counts().to_dict(),
             "commission": float(r.fills["commission"].sum()),
-            "pnl": asset_pnl(r.fills),
+            "pnl": asset_pnl(r.fills, {t: df["close"].loc[r.equity.index[-1]] for t, df in dev.items()}),
         })
     return out
 
@@ -177,7 +185,7 @@ def research_context(dev, rules: dict, limits: dict, history: list[str]) -> str:
                      f"{r['exposure']:.0%} | {ex.get('signal', 0)}/{ex.get('max_hold', 0)}/{ex.get('stop', 0)} | "
                      f"{r['commission']:,.0f} |")
     pnl = _sum_pnl(rows)
-    lines += ["", "## Realised P&L by asset over all research periods (after costs)"]
+    lines += ["", "## P&L by asset over all research periods (after costs, open positions at period end included)"]
     lines += [f"- {alias[t]}: {pnl.get(t, 0.0):+,.0f}" for t in tickers]
     lines += ["", "## Earlier proposals for these rules (most recent last)"]
     lines += history[-15:] or ["(none yet)"]
