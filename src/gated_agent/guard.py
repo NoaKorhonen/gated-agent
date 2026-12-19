@@ -54,7 +54,7 @@ def restore_data(data: dict[str, pd.DataFrame], raw_dir: Path, splits_path: Path
     so usually they are not; then their hash goes to local.json and load_splits warns every time.
     The split dates are never changed, so the same period stays locked.
     """
-    from swinglab.data import data_hash, save_cache
+    from gated_agent.data import data_hash, save_cache
 
     raw_dir = Path(raw_dir)
     if any(raw_dir.glob("*.csv")):
@@ -70,7 +70,7 @@ def restore_data(data: dict[str, pd.DataFrame], raw_dir: Path, splits_path: Path
 def load_splits(path: Path = SPLITS_PATH, local_path: Path = LOCAL_PATH) -> dict:
     path = Path(path)
     if not path.exists():
-        raise GuardError(f"{path} missing: run `python -m swinglab fetch` first")
+        raise GuardError(f"{path} missing: run `python -m gated_agent fetch` first")
     splits = json.loads(path.read_text(encoding="utf-8"))
     if Path(local_path).exists():
         splits["data_sha256"] = json.loads(Path(local_path).read_text(encoding="utf-8"))["sha256"]
@@ -81,7 +81,7 @@ def load_splits(path: Path = SPLITS_PATH, local_path: Path = LOCAL_PATH) -> dict
 
 def trial_summary(logs_dir: Path = Path("logs")) -> dict:
     """The over-fitting meter: how many proposals were tried in total (chain-verified)."""
-    from swinglab import logbook
+    from gated_agent import logbook
 
     log = Path(logs_dir) / "proposals.jsonl"
     total = logbook.verify(log)

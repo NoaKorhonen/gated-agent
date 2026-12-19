@@ -20,8 +20,8 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
-from swinglab import logbook, pipeline
-from swinglab.agent.llm import make_client as _make_llm
+from gated_agent import logbook, pipeline
+from gated_agent.agent.llm import make_client as _make_llm
 
 METRICS = ("valid_share", "valid_first_try_share", "research_pass_share", "validation_pass_share",
            "accepted_share", "mean_research_gain", "llm_seconds", "cost_usd", "output_tokens")

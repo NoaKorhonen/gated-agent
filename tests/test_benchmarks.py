@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from swinglab.backtest import run_backtest
-from swinglab.benchmarks import buy_and_hold, random_timing, round_trips
+from gated_agent.backtest import run_backtest
+from gated_agent.benchmarks import buy_and_hold, random_timing, round_trips
 
 
 def test_buy_and_hold_single_asset_costs(universe, limits_cfg):
@@ -34,7 +34,7 @@ def test_round_trips_pairs_buys_and_sells(universe, rules_cfg, limits_cfg):
 
 @pytest.mark.parametrize("seed", range(20))
 def test_place_never_overlaps_and_stays_inside(seed):
-    from swinglab.benchmarks import _place
+    from gated_agent.benchmarks import _place
 
     rng = np.random.default_rng(seed)
     holds = list(rng.integers(0, 30, size=12))

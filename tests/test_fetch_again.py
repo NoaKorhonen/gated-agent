@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from swinglab import data as data_mod
-from swinglab import guard
+from gated_agent import data as data_mod
+from gated_agent import guard
 from tests.conftest import make_ohlcv
 
 

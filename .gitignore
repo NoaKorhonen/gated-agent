@@ -7,7 +7,7 @@ __pycache__/
 # run outputs (results are reproducible from data/raw + config)
 results/
 
-# Yahoo prices: not redistributed, download with `python -m swinglab fetch`
+# Yahoo prices: not redistributed, download with `python -m gated_agent fetch`
 data/raw/*.csv
 data/local.json
 reports/final/equity.csv

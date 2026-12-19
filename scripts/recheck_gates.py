@@ -8,10 +8,10 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from swinglab import logbook
-from swinglab.__main__ import _dev
-from swinglab.agent.proposer import parse_and_apply
-from swinglab.pipeline import evaluate_candidate
+from gated_agent import logbook
+from gated_agent.__main__ import _dev
+from gated_agent.agent.proposer import parse_and_apply
+from gated_agent.pipeline import evaluate_candidate
 
 
 def verdict(ev: dict) -> str:

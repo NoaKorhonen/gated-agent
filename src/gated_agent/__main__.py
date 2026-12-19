@@ -1,4 +1,4 @@
-"""Command line: python -m swinglab {fetch,backtest}.
+"""Command line: python -m gated_agent {fetch,backtest}.
 
 fetch     download data once into data/raw/ and lock the final-test split (data/splits.json)
 backtest  run config/rules.yaml on the DEV period only (the locked period is never loaded)
@@ -10,10 +10,10 @@ from pathlib import Path
 
 import yaml
 
-from swinglab import data as data_mod
-from swinglab import guard
-from swinglab.backtest import metrics, run_backtest
-from swinglab.rules import load_rules
+from gated_agent import data as data_mod
+from gated_agent import guard
+from gated_agent.backtest import metrics, run_backtest
+from gated_agent.rules import load_rules
 
 LIMITS = Path("config/limits.yaml")
 RULES = Path("config/rules.yaml")
@@ -67,8 +67,8 @@ def cmd_backtest(args) -> None:
 
 
 def cmd_report(args) -> None:
-    from swinglab.evaluate import evaluate_dev
-    from swinglab.report import write_report
+    from gated_agent.evaluate import evaluate_dev
+    from gated_agent.report import write_report
 
     lim = load_limits()
     tickers = lim["universe"]["tickers"]
@@ -87,8 +87,8 @@ def _dev():
 
 
 def cmd_research(args) -> None:
-    from swinglab.agent.llm import load_llm_config, make_client
-    from swinglab.pipeline import run_round
+    from gated_agent.agent.llm import load_llm_config, make_client
+    from gated_agent.pipeline import run_round
 
     dev, lim = _dev()
     cfg = load_llm_config()
@@ -121,7 +121,7 @@ def _exp_cfg(args) -> dict:
 
 
 def cmd_experiment(args) -> None:
-    from swinglab import experiment
+    from gated_agent import experiment
 
     dev, lim = _dev()
     cfg = _exp_cfg(args)
@@ -130,8 +130,8 @@ def cmd_experiment(args) -> None:
 
 
 def cmd_experiment_report(args) -> None:
-    from swinglab import experiment
-    from swinglab.report import write_experiment_report
+    from gated_agent import experiment
+    from gated_agent.report import write_experiment_report
 
     cfg = _exp_cfg(args)
     s = experiment.summarize(Path("experiments") / cfg["id"], cfg["variants"], cfg["llms"], cfg["repeats"])
@@ -141,7 +141,7 @@ def cmd_experiment_report(args) -> None:
 
 
 def cmd_approve(args) -> None:
-    from swinglab.pipeline import approve
+    from gated_agent.pipeline import approve
 
     rec = approve(args.pending_id)
     print(f"approved {args.pending_id}: config/rules.yaml updated ({rec['to_sha256'][:12]})")
@@ -152,7 +152,7 @@ def cmd_trials(args) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="swinglab", description="Paper-portfolio swing lab. Not investment advice.")
+    p = argparse.ArgumentParser(prog="gated_agent", description="LLM proposals tested on a paper portfolio. Not investment advice.")
     sub = p.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch", help="download data once and lock the final-test split")
     f.add_argument("--force", action="store_true")

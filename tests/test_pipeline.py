@@ -4,12 +4,12 @@ import pandas as pd
 import pytest
 import yaml
 
-from swinglab import logbook, pipeline
-from swinglab.pipeline import (
+from gated_agent import logbook, pipeline
+from gated_agent.pipeline import (
     approve, asset_pnl, neighbours, research_context, run_round, stage_assets, stage_sensitivity, stage_windows,
     window_eval,
 )
-from swinglab.rules import ROTATION_OFF
+from gated_agent.rules import ROTATION_OFF
 from tests.conftest import make_ohlcv
 from tests.test_proposer import FakeLLM, prop
 

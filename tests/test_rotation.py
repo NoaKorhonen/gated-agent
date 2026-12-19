@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from swinglab.backtest import run_backtest
-from swinglab.rules import RulesError, rotation_signals, validate_rules
+from gated_agent.backtest import run_backtest
+from gated_agent.rules import RulesError, rotation_signals, validate_rules
 from tests.conftest import make_ohlcv
 
 ROT = {"enabled": True, "lookback_days": 20, "top_k": 2, "rebalance_days": 10, "abs_momentum": True}

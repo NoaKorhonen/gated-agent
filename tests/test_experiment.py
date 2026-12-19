@@ -5,8 +5,8 @@ import math
 import pytest
 import yaml
 
-from swinglab import experiment, logbook, pipeline
-from swinglab.agent.llm import LLMResponse
+from gated_agent import experiment, logbook, pipeline
+from gated_agent.agent.llm import LLMResponse
 from tests.test_pipeline import dev, limits  # noqa: F401  (fixtures)
 from tests.test_proposer import FakeLLM, prop
 

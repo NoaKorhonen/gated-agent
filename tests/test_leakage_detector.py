@@ -5,7 +5,7 @@ A leakage test that cannot fail is worthless, so this keeps it honest.
 
 import pytest
 
-import swinglab.rules as rules_mod
+import gated_agent.rules as rules_mod
 from tests.test_leakage import check_features_and_signals
 
 

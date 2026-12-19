@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from swinglab.data import align, anonymize, clean, data_hash, load_cached, save_cache
-from swinglab.guard import GuardError, create_splits, dev_view, load_splits
+from gated_agent.data import align, anonymize, clean, data_hash, load_cached, save_cache
+from gated_agent.guard import GuardError, create_splits, dev_view, load_splits
 from tests.conftest import make_ohlcv
 
 

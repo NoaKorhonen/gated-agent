@@ -7,9 +7,9 @@ gate perturbs them; switching `enabled` alone would give it nothing to test.
 
 import json
 
-from swinglab.__main__ import _dev
-from swinglab.agent.llm import LLMResponse
-from swinglab.pipeline import run_round
+from gated_agent.__main__ import _dev
+from gated_agent.agent.llm import LLMResponse
+from gated_agent.pipeline import run_round
 
 PROPOSAL = {
     "hypothesis": "Human trial: holding the 3 strongest of 8 ETFs by 6-month return keeps the "

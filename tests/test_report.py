@@ -2,8 +2,8 @@
 
 import json
 
-from swinglab.evaluate import evaluate_dev
-from swinglab.report import write_report
+from gated_agent.evaluate import evaluate_dev
+from gated_agent.report import write_report
 from tests.conftest import make_ohlcv
 
 
@@ -26,7 +26,7 @@ def test_phase2_pipeline_end_to_end(tmp_path, rules_cfg, limits_cfg):
 
 
 def test_experiment_report_shows_mean_sd_trials_and_disclaimer(tmp_path):
-    from swinglab.report import write_experiment_report
+    from gated_agent.report import write_experiment_report
 
     rep = {"trials": 5, "valid_share": 1.0, "valid_first_try_share": 0.8, "research_pass_share": 0.2,
            "validation_pass_share": 0.0, "accepted_share": 0.0, "mean_research_gain": -0.004,
@@ -45,7 +45,7 @@ def test_experiment_report_shows_mean_sd_trials_and_disclaimer(tmp_path):
 
 
 def test_experiment_report_shows_distinct_ideas_and_set_aside_trials(tmp_path):
-    from swinglab.report import write_experiment_report
+    from gated_agent.report import write_experiment_report
 
     var = {"llm": "local", "harness": False, "repeats": [], "mean": {}, "sd": {}, "llm_settings": {"model": "m"},
            "accepted_total": 21, "accepted_repeats": 6,

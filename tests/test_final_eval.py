@@ -5,8 +5,8 @@ import copy
 import pandas as pd
 import pytest
 
-from swinglab import backtest, final_eval, logbook
-from swinglab.guard import GuardError, create_splits
+from gated_agent import backtest, final_eval, logbook
+from gated_agent.guard import GuardError, create_splits
 from tests.conftest import make_ohlcv
 
 SHA = "f" * 64

@@ -6,8 +6,8 @@ import anthropic
 import httpx2
 import pytest
 
-from swinglab.agent.claude_client import ClaudeClient
-from swinglab.agent.llm import LLMError, make_client
+from gated_agent.agent.claude_client import ClaudeClient
+from gated_agent.agent.llm import LLMError, make_client
 
 
 class FakeMessages:

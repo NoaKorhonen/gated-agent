@@ -6,7 +6,7 @@ reachable, the report says so instead of failing the round.
 
 import json
 
-from swinglab.agent.llm import LLMError
+from gated_agent.agent.llm import LLMError
 
 PROMPT = """You explain a proposed change to a trading-rule configuration to a non-expert who
 will decide whether to approve it. You do not decide anything. In 5-8 plain sentences:

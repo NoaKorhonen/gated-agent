@@ -5,6 +5,9 @@ the order it happened. Commands are run from the repository root.
 
 > **Paper portfolio only. Not investment advice.** All numbers are after costs.
 
+The project was called `swing-lab` (package `swinglab`) until 2026-12-19. Earlier commits and the record
+in `pending/` keep the old name.
+
 ## Phase 1 result (dev period 2012-01-03 – 2023-12-01, after costs)
 
 | | value |
@@ -43,9 +46,9 @@ by 1 test year. Each window is a fresh 100,000 run on data cut at the window end
 
 ```bash
 # LM Studio: load a model and start its local server (http://localhost:1234)
-uv run python -m swinglab research --rounds 1     # up to 5 proposals, logged, gated
-uv run python -m swinglab trials                  # verify logs, total trials (overfitting meter)
-uv run python -m swinglab approve <pending-id>    # the ONLY way a proposal reaches config/rules.yaml
+uv run python -m gated_agent research --rounds 1     # up to 5 proposals, logged, gated
+uv run python -m gated_agent trials                  # verify logs, total trials (overfitting meter)
+uv run python -m gated_agent approve <pending-id>    # the ONLY way a proposal reaches config/rules.yaml
 ```
 
 ```
@@ -157,10 +160,10 @@ task and the same numbers in one plain prompt, one attempt, no schema. The gates
 locked period are identical for both: they are not part of what is being compared.
 
 ```bash
-uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A, B)
-uv run python -m swinglab experiment-report          # -> reports/phase4/report.md
-uv run python -m swinglab.final_eval                 # dry run: says what it would test
-uv run python -m swinglab.final_eval --yes           # opens the locked period ONCE (logged)
+uv run python -m gated_agent experiment                 # variants in config/experiment.yaml (A, B)
+uv run python -m gated_agent experiment-report          # -> reports/phase4/report.md
+uv run python -m gated_agent.final_eval                 # dry run: says what it would test
+uv run python -m gated_agent.final_eval --yes           # opens the locked period ONCE (logged)
 ```
 
 Design choices:
@@ -252,7 +255,7 @@ re-evaluates every logged proposal; the hash-chained logs keep the original verd
 
 ## Final evaluation: the locked period (2026-12-19)
 
-Opened once with `python -m swinglab.final_eval --yes`. The list of what to test was fixed in
+Opened once with `python -m gated_agent.final_eval --yes`. The list of what to test was fixed in
 `config/final_candidates.yaml` and committed first (commit "Fix the list for the one-time locked
 test before opening it"). The code was rehearsed on 2020–2023 development data only.
 Full report: [reports/final/report.md](../reports/final/report.md).
@@ -356,7 +359,7 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
   - a TradingView **Pine Script indicator generated from `rules.yaml`** that plots the same
     entry/exit signals on a chart (for eyeballing and the demo; Python stays the source of truth,
     numbers will not match exactly because data and cost handling differ);
-  - **forward paper trading**: `python -m swinglab paper`, run once per trading day after the
+  - **forward paper trading**: `python -m gated_agent paper`, run once per trading day after the
     close, fetches the new bar, fills at the next open like the backtest, appends to a log and
     updates a simple monitoring page (portfolio, open positions, trades, vs SPY). Data after
     2026-11-30 is genuinely unseen, so this is the most honest test available.

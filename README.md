@@ -1,4 +1,4 @@
-# swing-lab
+# gated-agent
 
 **English** | [Suomi](README.fi.md)
 
@@ -111,10 +111,10 @@ is needed for these commands.
 
 ```bash
 uv sync
-uv run python -m swinglab fetch       # daily prices from Yahoo Finance
+uv run python -m gated_agent fetch       # daily prices from Yahoo Finance
 uv run python scripts/demo.py        # tour in under a minute
 uv run pytest                        # 162 tests
-uv run python -m swinglab report     # rebuild the development-period report, about 2 min
+uv run python -m gated_agent report     # rebuild the development-period report, about 2 min
 ```
 
 The prices are not in this repository because Yahoo's terms restrict redistribution. Yahoo also
@@ -125,16 +125,16 @@ To let a model propose changes, start [LM Studio](https://lmstudio.ai) with the 
 `config/llm.yaml`, then:
 
 ```bash
-uv run python -m swinglab research         # up to 5 proposals, all logged
-uv run python -m swinglab approve <id>     # the only way a proposal changes the rules
+uv run python -m gated_agent research         # up to 5 proposals, all logged
+uv run python -m gated_agent approve <id>     # the only way a proposal changes the rules
 ```
 
 On Windows, if numpy fails to import from a very deep folder, set `UV_PROJECT_ENVIRONMENT` to a
-short path such as `C:\venvs\swinglab` before `uv sync`.
+short path such as `C:\venvs\gated-agent` before `uv sync`.
 
 | folder | contents |
 |---|---|
-| `src/swinglab/` | backtester, rules, gates, logs and the LLM client |
+| `src/gated_agent/` | backtester, rules, gates, logs and the LLM client |
 | `config/` | trading rules, locked risk limits, experiment settings |
 | `experiments/`, `logs/` | every proposal ever made, hash-chained |
 | `reports/` | development, experiment and final reports |

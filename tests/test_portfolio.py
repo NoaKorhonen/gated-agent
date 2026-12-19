@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from swinglab.portfolio import Portfolio, PortfolioError
+from gated_agent.portfolio import Portfolio, PortfolioError
 
 D0 = pd.Timestamp("2020-01-02")
 

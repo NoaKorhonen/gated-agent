@@ -13,7 +13,7 @@ tests/test_leakage_detector.py injects that bug and asserts this file catches it
 import pandas as pd
 import pytest
 
-from swinglab.rules import compute_features, compute_signals
+from gated_agent.rules import compute_features, compute_signals
 
 CUTS = list(range(60, 400, 7)) + [399]
 
@@ -33,7 +33,7 @@ def test_features_and_signals_identical_when_future_removed(ohlcv, rules_cfg):
 
 @pytest.mark.parametrize("cut", [80, 200, 333, 399])
 def test_backtest_identical_when_future_removed(universe, rules_cfg, limits_cfg, cut):
-    from swinglab.backtest import run_backtest
+    from gated_agent.backtest import run_backtest
 
     full = run_backtest(universe, rules_cfg, limits_cfg)
     trunc = run_backtest({k: v.iloc[:cut] for k, v in universe.items()}, rules_cfg, limits_cfg)

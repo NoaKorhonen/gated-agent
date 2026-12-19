@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from swinglab.agent.llm import LLMResponse
-from swinglab.agent.proposer import allowed_paths, parse_and_apply, propose, proposal_json_schema
-from swinglab.logbook import LogError, append, read, verify
+from gated_agent.agent.llm import LLMResponse
+from gated_agent.agent.proposer import allowed_paths, parse_and_apply, propose, proposal_json_schema
+from gated_agent.logbook import LogError, append, read, verify
 
 
 class FakeLLM:

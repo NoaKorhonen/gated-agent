@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from swinglab.backtest import run_backtest
-from swinglab.walkforward import evaluate_window, make_windows
+from gated_agent.backtest import run_backtest
+from gated_agent.walkforward import evaluate_window, make_windows
 from tests.conftest import make_ohlcv
 
 

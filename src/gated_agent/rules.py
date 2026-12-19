@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from swinglab.indicators import atr, bollinger_lower, ema, momentum, rsi, volume_ratio
+from gated_agent.indicators import atr, bollinger_lower, ema, momentum, rsi, volume_ratio
 
 
 class RulesError(ValueError):

@@ -28,11 +28,11 @@ from pathlib import Path
 
 import yaml
 
-from swinglab import logbook
-from swinglab.agent.proposer import LEAVES, propose
-from swinglab.benchmarks import buy_and_hold
-from swinglab.rules import RulesError, load_rules, validate_rules
-from swinglab.walkforward import evaluate_window, make_windows
+from gated_agent import logbook
+from gated_agent.agent.proposer import LEAVES, propose
+from gated_agent.benchmarks import buy_and_hold
+from gated_agent.rules import RulesError, load_rules, validate_rules
+from gated_agent.walkforward import evaluate_window, make_windows
 
 RULES_PATH = Path("config/rules.yaml")
 LOGS_DIR = Path("logs")
@@ -247,10 +247,10 @@ def run_round(client, dev, limits: dict, rules_path: Path = RULES_PATH, logs_dir
 
 
 def _write_pending(d: Path, rec: dict, cand: dict, base: dict, client, total_trials: int) -> None:
-    from swinglab.agent.explainer import explain
+    from gated_agent.agent.explainer import explain
 
     d.mkdir(parents=True, exist_ok=True)
-    (d / "rules.yaml").write_text("# Proposed by the researcher agent; applied only by `python -m swinglab approve`.\n"
+    (d / "rules.yaml").write_text("# Proposed by the researcher agent; applied only by `python -m gated_agent approve`.\n"
                                   + yaml.safe_dump(cand, sort_keys=False), encoding="utf-8", newline="\n")
     (d / "proposal.json").write_text(json.dumps(rec, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
     explanation = explain(client, rec["proposal"], rec["evaluation"]) if client else "(explanation skipped)"
@@ -285,7 +285,7 @@ the more likely one passes by luck; treat a pass as a candidate, not a proof.
 
 ## Decide
 
-    python -m swinglab approve {d.name}
+    python -m gated_agent approve {d.name}
 
 Approving copies `rules.yaml` here over `config/rules.yaml` and logs it. To reject, do nothing
 (or delete this folder); the proposal stays in `logs/proposals.jsonl` either way.

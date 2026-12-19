@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from swinglab.backtest import BacktestResult, run_backtest
+from gated_agent.backtest import BacktestResult, run_backtest
 
 
 @dataclass(frozen=True)

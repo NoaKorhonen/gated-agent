@@ -96,7 +96,7 @@ def make_client(cfg: dict):
         return OpenAICompatibleClient(cfg["base_url"], cfg["model"], cfg.get("temperature", 0.2), cfg.get("seed", 0),
                                       cfg.get("max_tokens", 4096), cfg.get("timeout_s", 600), cfg.get("api_key_env"))
     if provider == "anthropic":
-        from swinglab.agent.claude_client import ClaudeClient  # imported only when used
+        from gated_agent.agent.claude_client import ClaudeClient  # imported only when used
         return ClaudeClient(cfg["model"], cfg.get("max_tokens", 16000), cfg.get("effort", "high"),
                             cfg.get("fallbacks"), cfg.get("timeout_s", 600))
     raise ValueError(f"unknown LLM provider {provider!r}")

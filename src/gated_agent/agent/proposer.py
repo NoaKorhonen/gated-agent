@@ -17,7 +17,7 @@ import json
 
 import yaml
 
-from swinglab.rules import SCHEMA, validate_rules
+from gated_agent.rules import SCHEMA, validate_rules
 
 
 def _leaves(schema=SCHEMA, prefix=""):

@@ -1,6 +1,6 @@
 """A 60-second tour with no LLM and nothing written to disk.
 
-    uv run python -m swinglab fetch    # once, downloads the prices
+    uv run python -m gated_agent fetch    # once, downloads the prices
     uv run python scripts/demo.py
 """
 
@@ -8,13 +8,13 @@ import json
 import time
 from pathlib import Path
 
-from swinglab import data as data_mod
-from swinglab import final_eval, guard, logbook
-from swinglab.__main__ import _dev
-from swinglab.agent.proposer import parse_and_apply
-from swinglab.backtest import metrics, run_backtest
-from swinglab.benchmarks import buy_and_hold
-from swinglab.rules import load_rules
+from gated_agent import data as data_mod
+from gated_agent import final_eval, guard, logbook
+from gated_agent.__main__ import _dev
+from gated_agent.agent.proposer import parse_and_apply
+from gated_agent.backtest import metrics, run_backtest
+from gated_agent.benchmarks import buy_and_hold
+from gated_agent.rules import load_rules
 
 
 def step(n: int, title: str) -> None:
@@ -23,7 +23,7 @@ def step(n: int, title: str) -> None:
 
 def main() -> None:
     t0 = time.perf_counter()
-    print("swing-lab demo. Paper portfolio only. Not investment advice.")
+    print("gated-agent demo. Paper portfolio only. Not investment advice.")
     dev, limits = _dev()
     rules = load_rules("config/rules.yaml")
 

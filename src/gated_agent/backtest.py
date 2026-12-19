@@ -17,9 +17,9 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from swinglab.indicators import atr
-from swinglab.portfolio import Portfolio
-from swinglab.rules import compute_signals, rotation_cfg, rotation_signals, validate_rules
+from gated_agent.indicators import atr
+from gated_agent.portfolio import Portfolio
+from gated_agent.rules import compute_signals, rotation_cfg, rotation_signals, validate_rules
 
 FILL_COLUMNS = ["date", "asset", "side", "shares", "price", "commission", "reason"]
 

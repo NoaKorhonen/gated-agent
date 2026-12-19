@@ -1,7 +1,7 @@
 import pytest
 
-from swinglab.indicators import bollinger_lower, ema, momentum, rsi, volume_ratio
-from swinglab.rules import RulesError, compute_signals, load_rules, validate_rules
+from gated_agent.indicators import bollinger_lower, ema, momentum, rsi, volume_ratio
+from gated_agent.rules import RulesError, compute_signals, load_rules, validate_rules
 
 
 def test_signals_shape_and_type(ohlcv, rules_cfg):

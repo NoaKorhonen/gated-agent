@@ -66,7 +66,7 @@ def load_cached(tickers: list[str], raw_dir: Path = RAW_DIR) -> dict[str, pd.Dat
     for t in tickers:
         path = Path(raw_dir) / f"{t}.csv"
         if not path.exists():
-            raise FileNotFoundError(f"{path} missing: run `python -m swinglab fetch` first")
+            raise FileNotFoundError(f"{path} missing: run `python -m gated_agent fetch` first")
         df = pd.read_csv(path, index_col="date", parse_dates=["date"])
         out[t] = df[COLUMNS].astype(float)
     return out

@@ -13,7 +13,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from swinglab.backtest import run_backtest
+from gated_agent.backtest import run_backtest
 
 
 def buy_and_hold(

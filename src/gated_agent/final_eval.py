@@ -1,6 +1,6 @@
 """The one door to the locked final-test period.
 
-    python -m swinglab.final_eval --yes
+    python -m gated_agent.final_eval --yes
 
 Rules of the door:
 - It opens once per locked period. The opening is written to a hash-chained log
@@ -21,12 +21,12 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from swinglab import logbook
-from swinglab.agent.proposer import parse_and_apply
-from swinglab.backtest import metrics, run_backtest
-from swinglab.benchmarks import buy_and_hold, random_timing, round_trips
-from swinglab.guard import GuardError
-from swinglab.report import chart_final
+from gated_agent import logbook
+from gated_agent.agent.proposer import parse_and_apply
+from gated_agent.backtest import metrics, run_backtest
+from gated_agent.benchmarks import buy_and_hold, random_timing, round_trips
+from gated_agent.guard import GuardError
+from gated_agent.report import chart_final
 
 OPENINGS_LOG = Path("logs/locked_openings.jsonl")
 OUT_DIR = Path("reports/final")
@@ -179,12 +179,12 @@ def _write(out: dict, out_dir: Path) -> None:
 
 
 def main() -> None:
-    from swinglab import data as data_mod
-    from swinglab import experiment, guard
-    from swinglab.__main__ import load_limits
-    from swinglab.rules import load_rules
+    from gated_agent import data as data_mod
+    from gated_agent import experiment, guard
+    from gated_agent.__main__ import load_limits
+    from gated_agent.rules import load_rules
 
-    p = argparse.ArgumentParser(prog="python -m swinglab.final_eval", description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(prog="python -m gated_agent.final_eval", description=__doc__.split("\n\n")[0])
     p.add_argument("--experiment", default="phase4", help="experiments/<id> whose trials are counted")
     p.add_argument("--n-random", type=int, default=1000)
     p.add_argument("--yes", action="store_true", help="really open the locked period (one time only)")

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from swinglab.backtest import metrics, run_backtest
+from gated_agent.backtest import metrics, run_backtest
 
 SLIP = 0.0005
 COMM = 0.001

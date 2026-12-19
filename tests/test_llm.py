@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from swinglab.agent.llm import LLMError, OpenAICompatibleClient, make_client
+from gated_agent.agent.llm import LLMError, OpenAICompatibleClient, make_client
 
 
 class Stub:

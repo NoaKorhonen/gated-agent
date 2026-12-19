@@ -1,4 +1,4 @@
-# swing-lab
+# gated-agent
 
 [English](README.md) | **Suomi**
 
@@ -114,10 +114,10 @@ tarvita kielimallia eikä käyttäjätiliä.
 
 ```bash
 uv sync
-uv run python -m swinglab fetch       # päivähinnat Yahoo Financesta
+uv run python -m gated_agent fetch       # päivähinnat Yahoo Financesta
 uv run python scripts/demo.py        # esittely alle minuutissa
 uv run pytest                        # 162 testiä
-uv run python -m swinglab report     # kehitysjakson raportti uudelleen, noin 2 min
+uv run python -m gated_agent report     # kehitysjakson raportti uudelleen, noin 2 min
 ```
 
 Hinnat eivät ole mukana, koska Yahoon ehdot rajoittavat niiden jakamista. Yahoo myös muuttaa vanhoja
@@ -128,16 +128,16 @@ Jos haluat, että malli ehdottaa muutoksia, käynnistä [LM Studio](https://lmst
 nimi on tiedostossa `config/llm.yaml`. Aja sitten:
 
 ```bash
-uv run python -m swinglab research         # enintään 5 ehdotusta, kaikki kirjataan
-uv run python -m swinglab approve <id>     # ainoa tapa, jolla ehdotus muuttaa sääntöjä
+uv run python -m gated_agent research         # enintään 5 ehdotusta, kaikki kirjataan
+uv run python -m gated_agent approve <id>     # ainoa tapa, jolla ehdotus muuttaa sääntöjä
 ```
 
 Jos numpy ei lataudu Windowsissa hyvin syvästä kansiosta, aseta `UV_PROJECT_ENVIRONMENT` lyhyeen polkuun,
-esimerkiksi `C:\venvs\swinglab`, ennen `uv sync` -komentoa.
+esimerkiksi `C:\venvs\gated-agent`, ennen `uv sync` -komentoa.
 
 | kansio | sisältö |
 |---|---|
-| `src/swinglab/` | backtest, säännöt, portit, lokit ja kielimalliyhteys |
+| `src/gated_agent/` | backtest, säännöt, portit, lokit ja kielimalliyhteys |
 | `config/` | kaupankäyntisäännöt, lukitut riskirajat, kokeen asetukset |
 | `experiments/`, `logs/` | jokainen tehty ehdotus, ketjutettuna tiivisteillä |
 | `reports/` | kehitysjakson, kokeen ja lopullisen arvioinnin raportit |

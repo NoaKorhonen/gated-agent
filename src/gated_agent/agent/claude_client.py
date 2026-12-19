@@ -15,7 +15,7 @@ import time
 
 import anthropic
 
-from swinglab.agent.llm import LLMError, LLMResponse
+from gated_agent.agent.llm import LLMError, LLMResponse
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 FINISH = {"end_turn": "stop", "max_tokens": "length", "refusal": "refusal", "stop_sequence": "stop"}

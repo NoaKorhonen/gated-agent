@@ -6,9 +6,9 @@ Everything is seeded, so the same data + config gives the same numbers.
 
 import pandas as pd
 
-from swinglab.backtest import metrics, run_backtest
-from swinglab.benchmarks import buy_and_hold, random_timing, round_trips
-from swinglab.walkforward import evaluate_window, make_windows
+from gated_agent.backtest import metrics, run_backtest
+from gated_agent.benchmarks import buy_and_hold, random_timing, round_trips
+from gated_agent.walkforward import evaluate_window, make_windows
 
 N_RANDOM = 1000
 
