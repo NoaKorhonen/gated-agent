@@ -1,5 +1,6 @@
-"""A 60-second tour with no LLM, no network and nothing written to disk.
+"""A 60-second tour with no LLM and nothing written to disk.
 
+    uv run python -m swinglab fetch    # once, downloads the prices
     uv run python scripts/demo.py
 """
 

@@ -106,15 +106,20 @@ The full record, with every decision and number: [docs/lab-notebook.md](docs/lab
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/), which installs the right Python version. No LLM, account
-or network access to market data is needed for these commands.
+You need [uv](https://docs.astral.sh/uv/), which installs the right Python version. No LLM or account
+is needed for these commands.
 
 ```bash
 uv sync
+uv run python -m swinglab fetch       # daily prices from Yahoo Finance
 uv run python scripts/demo.py        # tour in under a minute
-uv run pytest                        # 159 tests
+uv run pytest                        # 162 tests
 uv run python -m swinglab report     # rebuild the development-period report, about 2 min
 ```
+
+The prices are not in this repository because Yahoo's terms restrict redistribution. Yahoo also
+re-adjusts old prices, so your numbers can differ slightly from the published ones; the code compares
+checksums and tells you. The split dates stay the same, and the locked period stays closed.
 
 To let a model propose changes, start [LM Studio](https://lmstudio.ai) with the model named in
 `config/llm.yaml`, then:

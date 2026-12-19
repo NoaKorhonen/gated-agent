@@ -27,6 +27,11 @@ def load_limits(path: Path = LIMITS) -> dict:
 def cmd_fetch(args) -> None:
     lim = load_limits()
     u = lim["universe"]
+    if guard.SPLITS_PATH.exists() and not args.force and not any(data_mod.RAW_DIR.glob("*.csv")):
+        same = guard.restore_data(data_mod.fetch_yfinance(u["tickers"], u["start"], u["end"]), data_mod.RAW_DIR)
+        print("prices downloaded:", "identical to the original snapshot" if same else
+              "Yahoo has re-adjusted some prices since the original snapshot, so results will differ slightly")
+        return
     if guard.SPLITS_PATH.exists() and not args.force:
         print(f"{guard.SPLITS_PATH} exists: data is frozen. Use cached data (nothing to do).")
         return

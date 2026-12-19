@@ -10,12 +10,14 @@ split no longer describes the data and dev runs refuse to start.
 """
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 
 SPLITS_PATH = Path("data/splits.json")
+LOCAL_PATH = Path("data/local.json")  # only in clones whose download differs; never committed
 
 
 class GuardError(RuntimeError):
@@ -44,11 +46,37 @@ def create_splits(calendar: pd.DatetimeIndex, fraction: float, data_sha256: str,
     return splits
 
 
-def load_splits(path: Path = SPLITS_PATH) -> dict:
+def restore_data(data: dict[str, pd.DataFrame], raw_dir: Path, splits_path: Path = SPLITS_PATH,
+                 local_path: Path = LOCAL_PATH) -> bool:
+    """Put downloaded prices into a clone that has the split but no price files.
+
+    Returns True if they are byte-identical to the original snapshot. Yahoo re-adjusts old prices,
+    so usually they are not; then their hash goes to local.json and load_splits warns every time.
+    The split dates are never changed, so the same period stays locked.
+    """
+    from swinglab.data import data_hash, save_cache
+
+    raw_dir = Path(raw_dir)
+    if any(raw_dir.glob("*.csv")):
+        raise GuardError(f"{raw_dir} already has price files")
+    save_cache(data, raw_dir)
+    sha = data_hash(sorted(data), raw_dir)
+    same = sha == json.loads(Path(splits_path).read_text(encoding="utf-8"))["data_sha256"]
+    if not same:
+        Path(local_path).write_text(json.dumps({"sha256": sha}) + "\n", encoding="utf-8", newline="\n")
+    return same
+
+
+def load_splits(path: Path = SPLITS_PATH, local_path: Path = LOCAL_PATH) -> dict:
     path = Path(path)
     if not path.exists():
         raise GuardError(f"{path} missing: run `python -m swinglab fetch` first")
-    return json.loads(path.read_text(encoding="utf-8"))
+    splits = json.loads(path.read_text(encoding="utf-8"))
+    if Path(local_path).exists():
+        splits["data_sha256"] = json.loads(Path(local_path).read_text(encoding="utf-8"))["sha256"]
+        print("note: local price data is not the original snapshot; results will differ slightly "
+              "from the published ones", file=sys.stderr)
+    return splits
 
 
 def trial_summary(logs_dir: Path = Path("logs")) -> dict:

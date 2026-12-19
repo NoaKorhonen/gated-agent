@@ -1,7 +1,7 @@
 """Price data: one-time fetch from yfinance, a CSV cache in data/raw/, cleaning, alignment
 and anonymisation.
 
-Why a committed CSV cache: yfinance re-adjusts history when dividends/splits happen, so a
+Why a frozen CSV cache (not in the repository, see README): yfinance re-adjusts history when dividends/splits happen, so a
 fresh download next month is not byte-identical. Results are reproducible only against a
 frozen snapshot, identified by data_hash().
 """
