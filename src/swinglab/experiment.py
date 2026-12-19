@@ -9,7 +9,7 @@ independent, which is what makes a standard deviation meaningful.
 
 Differences from `research`: nothing goes to pending/ (no human step in an experiment), and a
 round does not stop at the first accepted proposal, so every repeat has the same number of
-trials. Accepted candidates are later tested once on the locked period by final_eval.
+trials. What final_eval tests on the locked period is listed in config/final_candidates.yaml.
 
 A stopped run can be restarted: finished repeats are skipped and a partly finished repeat
 continues with its remaining budget. Trials already logged are never removed.
@@ -22,7 +22,6 @@ from pathlib import Path
 
 from swinglab import logbook, pipeline
 from swinglab.agent.llm import make_client as _make_llm
-from swinglab.agent.proposer import parse_and_apply
 
 METRICS = ("valid_share", "valid_first_try_share", "research_pass_share", "validation_pass_share",
            "accepted_share", "mean_research_gain", "llm_seconds", "cost_usd", "output_tokens")
@@ -122,19 +121,3 @@ def summarize(exp_dir, variants: dict, llms: dict, repeats: int) -> dict:
                      "accepted_ideas": ideas, "llm": v["llm"], "harness": v["harness"], "repeats": reps, "mean": mean, "sd": sd,
                      "llm_settings": {k: cfg[k] for k in ("provider", "model", "effort", "temperature") if k in cfg}}
     return {"variants": out, "total_trials": total}
-
-
-def accepted_candidates(exp_dir) -> list[dict]:
-    """Every proposal that passed all four dev gates, rebuilt into full rules for final_eval."""
-    found = []
-    for log in sorted(Path(exp_dir).glob("*/rep*/proposals.jsonl")):
-        logbook.verify(log)
-        variant, rep = log.parent.parent.name, log.parent.name
-        for r in logbook.read(log):
-            if r["status"] == "valid" and r["evaluation"]["accepted"]:
-                base = r["base_rules"]
-                cand, _ = parse_and_apply(json.dumps(r["proposal"]), base, len(r["proposal"]["changes"]))
-                found.append({"variant": variant, "repeat": rep, "trial": r["trial"],
-                              "proposal": r["proposal"], "rules": cand, "base_rules": base})
-    return found
-

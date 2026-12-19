@@ -88,17 +88,6 @@ def test_cost_and_time_come_from_usage_and_prices(tmp_path, dev, limits, rules_p
     assert r["llm_seconds"] == pytest.approx(6.0)
 
 
-def test_accepted_candidates_are_saved_for_the_locked_test(tmp_path, dev, limits, rules_path, monkeypatch):
-    monkeypatch.setattr(pipeline, "evaluate_candidate",
-                        lambda *a, **k: {"accepted": True, "failed_stage": None, "stages": {}})
-    variants = {"A": {"llm": "local", "harness": True}}
-    experiment.run_experiment(tmp_path / "exp", dev, limits, rules_path, variants, LLMS, 1,
-                              lambda v, cfg, rep: FakeLLM([GOOD] * 3))
-    saved = experiment.accepted_candidates(tmp_path / "exp")
-    assert len(saved) == 3 and all(c["variant"] == "A" for c in saved)
-    assert saved[0]["rules"]["entry"]["rsi"]["min"] == 33
-
-
 def test_identical_accepted_proposals_count_as_one_idea(tmp_path, dev, limits, rules_path, monkeypatch):
     monkeypatch.setattr(pipeline, "evaluate_candidate",
                         lambda *a, **k: {"accepted": True, "failed_stage": None, "stages": {}})
