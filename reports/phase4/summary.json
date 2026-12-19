@@ -1,0 +1,413 @@
+{
+  "variants": {
+    "A": {
+      "accepted_total": 4,
+      "accepted_repeats": 4,
+      "accepted_ideas": [
+        {
+          "changes": {
+            "exit.max_hold_days": 35
+          },
+          "count": 4
+        }
+      ],
+      "llm": "local",
+      "harness": true,
+      "repeats": [
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.4,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.2,
+          "mean_research_gain": -0.001500306129675903,
+          "llm_seconds": 303.843,
+          "cost_usd": 0.0,
+          "output_tokens": 12455,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.0,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0018057291486688776,
+          "llm_seconds": 175.11499999999998,
+          "cost_usd": 0.0,
+          "output_tokens": 6337,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.0,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0012224176848218897,
+          "llm_seconds": 310.385,
+          "cost_usd": 0.0,
+          "output_tokens": 11782,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.4,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.2,
+          "mean_research_gain": -0.0011775258069151215,
+          "llm_seconds": 247.211,
+          "cost_usd": 0.0,
+          "output_tokens": 9260,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.2,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0015641149366406148,
+          "llm_seconds": 229.211,
+          "cost_usd": 0.0,
+          "output_tokens": 9258,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.4,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.2,
+          "mean_research_gain": -0.0010017518030445668,
+          "llm_seconds": 392.08,
+          "cost_usd": 0.0,
+          "output_tokens": 16298,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.0,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0046472785261039784,
+          "llm_seconds": 232.026,
+          "cost_usd": 0.0,
+          "output_tokens": 9508,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.2,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.004365521427168157,
+          "llm_seconds": 249.693,
+          "cost_usd": 0.0,
+          "output_tokens": 10337,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.0,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0011281767713383702,
+          "llm_seconds": 161.31199999999998,
+          "cost_usd": 0.0,
+          "output_tokens": 6430,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.2,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.2,
+          "mean_research_gain": -0.0021325508810014606,
+          "llm_seconds": 360.327,
+          "cost_usd": 0.0,
+          "output_tokens": 14918,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        }
+      ],
+      "mean": {
+        "valid_share": 1.0,
+        "valid_first_try_share": 0.96,
+        "research_pass_share": 0.18,
+        "validation_pass_share": 0.1,
+        "accepted_share": 0.08,
+        "mean_research_gain": -0.002054537311537894,
+        "llm_seconds": 266.1203,
+        "cost_usd": 0.0,
+        "output_tokens": 10658.3
+      },
+      "sd": {
+        "valid_share": 0.0,
+        "valid_first_try_share": 0.08432740427115676,
+        "research_pass_share": 0.17511900715418263,
+        "validation_pass_share": 0.10540925533894599,
+        "accepted_share": 0.10327955589886445,
+        "mean_research_gain": 0.0013377720261615214,
+        "llm_seconds": 74.9384888633486,
+        "cost_usd": 0.0,
+        "output_tokens": 3271.709612555627
+      },
+      "llm_settings": {
+        "provider": "openai_compatible",
+        "model": "qwen/qwen3.5-9b",
+        "temperature": 0.2
+      }
+    },
+    "B": {
+      "accepted_total": 21,
+      "accepted_repeats": 6,
+      "accepted_ideas": [
+        {
+          "changes": {
+            "exit.max_hold_days": 60
+          },
+          "count": 21
+        }
+      ],
+      "llm": "local",
+      "harness": false,
+      "repeats": [
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.8,
+          "validation_pass_share": 0.8,
+          "accepted_share": 0.8,
+          "mean_research_gain": 0.00249140258332643,
+          "llm_seconds": 679.21,
+          "cost_usd": 0.0,
+          "output_tokens": 27270,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.2,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0018694417907561915,
+          "llm_seconds": 836.915,
+          "cost_usd": 0.0,
+          "output_tokens": 33432,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.8,
+          "validation_pass_share": 0.8,
+          "accepted_share": 0.8,
+          "mean_research_gain": 0.004821367483466492,
+          "llm_seconds": 822.165,
+          "cost_usd": 0.0,
+          "output_tokens": 32369,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 1.0,
+          "valid_first_try_share": 1.0,
+          "research_pass_share": 0.8,
+          "validation_pass_share": 0.8,
+          "accepted_share": 0.8,
+          "mean_research_gain": 0.00249140258332643,
+          "llm_seconds": 745.015,
+          "cost_usd": 0.0,
+          "output_tokens": 29409,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.6,
+          "validation_pass_share": 0.6,
+          "accepted_share": 0.6,
+          "mean_research_gain": 0.0019089113582914144,
+          "llm_seconds": 781.165,
+          "cost_usd": 0.0,
+          "output_tokens": 31457,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.4,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.0,
+          "mean_research_gain": 0.0012175123926151294,
+          "llm_seconds": 736.481,
+          "cost_usd": 0.0,
+          "output_tokens": 31686,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.6,
+          "valid_first_try_share": 0.6,
+          "research_pass_share": 0.6,
+          "validation_pass_share": 0.6,
+          "accepted_share": 0.6,
+          "mean_research_gain": 0.004821367483466492,
+          "llm_seconds": 832.097,
+          "cost_usd": 0.0,
+          "output_tokens": 35681,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.4,
+          "valid_first_try_share": 0.4,
+          "research_pass_share": 0.0,
+          "validation_pass_share": 0.0,
+          "accepted_share": 0.0,
+          "mean_research_gain": -0.0034732501779493052,
+          "llm_seconds": 896.0519999999999,
+          "cost_usd": 0.0,
+          "output_tokens": 38490,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.6,
+          "validation_pass_share": 0.6,
+          "accepted_share": 0.6,
+          "mean_research_gain": 0.0019089113582914144,
+          "llm_seconds": 728.191,
+          "cost_usd": 0.0,
+          "output_tokens": 31248,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        },
+        {
+          "trials": 5,
+          "valid_share": 0.8,
+          "valid_first_try_share": 0.8,
+          "research_pass_share": 0.4,
+          "validation_pass_share": 0.2,
+          "accepted_share": 0.0,
+          "mean_research_gain": 0.0009325641427150356,
+          "llm_seconds": 731.611,
+          "cost_usd": 0.0,
+          "output_tokens": 31361,
+          "fallback_used": 0,
+          "models": [
+            "qwen/qwen3.5-9b"
+          ]
+        }
+      ],
+      "mean": {
+        "valid_share": 0.78,
+        "valid_first_try_share": 0.78,
+        "research_pass_share": 0.52,
+        "validation_pass_share": 0.48,
+        "accepted_share": 0.42000000000000004,
+        "mean_research_gain": 0.001525074741679334,
+        "llm_seconds": 778.8902,
+        "cost_usd": 0.0,
+        "output_tokens": 32240.3
+      },
+      "sd": {
+        "valid_share": 0.17511900715418263,
+        "valid_first_try_share": 0.17511900715418263,
+        "research_pass_share": 0.2699794230842212,
+        "validation_pass_share": 0.3011090610836324,
+        "accepted_share": 0.37058512292499457,
+        "mean_research_gain": 0.002600106614701109,
+        "llm_seconds": 66.2407685103701,
+        "cost_usd": 0.0,
+        "output_tokens": 3122.19040098454
+      },
+      "llm_settings": {
+        "provider": "openai_compatible",
+        "model": "qwen/qwen3.5-9b",
+        "temperature": 0.2
+      }
+    }
+  },
+  "total_trials": 100,
+  "set_aside_trials": 24,
+  "research_trials": 5
+}

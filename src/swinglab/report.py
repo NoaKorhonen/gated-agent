@@ -180,7 +180,7 @@ trading only inside the test year.
 
 
 def write_experiment_report(summary: dict, cfg: dict, out_dir: Path) -> Path:
-    """Phase 4: the A-D table, mean ± sample SD over independent repeats."""
+    """Phase 4: the variant table, mean ± sample SD over independent repeats."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -204,8 +204,17 @@ def write_experiment_report(summary: dict, cfg: dict, out_dir: Path) -> Path:
             f"{ms(v, 'accepted_share', pct0)} | {ms(v, 'mean_research_gain', pp)} | "
             f"{ms(v, 'llm_seconds', lambda x: f'{x:.0f} s')} | {ms(v, 'cost_usd', lambda x: f'${x:.2f}')} |")
     fallbacks = sum(r.get("fallback_used", 0) for v in summary["variants"].values() for r in v["repeats"])
-    total = summary["total_trials"] + summary.get("research_trials", 0)
-    md = f"""# Phase 4 report: model vs. harness (A-D)
+    set_aside = summary.get("set_aside_trials", 0)
+    total = summary["total_trials"] + summary.get("research_trials", 0) + set_aside
+    ideas = ["| variant | accepted proposals | distinct ideas | repeats with an acceptance | the ideas |",
+             "|---|---|---|---|---|"]
+    for name, v in summary["variants"].items():
+        found = v.get("accepted_ideas", [])
+        text = "; ".join(f"`{', '.join(f'{p} = {x}' for p, x in i['changes'].items())}` ({i['count']}x)"
+                         for i in found)
+        ideas.append(f"| {name} | {v.get('accepted_total', 0)} | {len(found)} | "
+                     f"{v.get('accepted_repeats', 0)} | {text or '-'} |")
+    md = f"""# Phase 4 report: with and without the harness
 
 {DISCLAIMER}
 
@@ -215,8 +224,14 @@ with the full trial budget from the same base rules and an empty history. Values
 
 {chr(10).join(rows)}
 
+## Accepted proposals, duplicates removed
+
+{chr(10).join(ideas)}
+
+## Notes
+
 - **Total trials so far: {total}** ({summary['total_trials']} in this experiment, {summary.get('research_trials', 0)}
-  in `research` runs). Every one is in a hash-chained log; the more trials, the more likely
+  in `research` runs, {set_aside} in stopped runs that are not compared here). Every one is in a hash-chained log; the more trials, the more likely
   a lucky survivor, which is why the locked period exists.
 - "Passes validation gate" = the proposal also beat the current rules on the validation years
   it never saw. "Survives the locked period" is measured once, by `final_eval`, for accepted

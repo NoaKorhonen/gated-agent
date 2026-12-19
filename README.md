@@ -10,7 +10,8 @@ The point of this project is honest measurement, not returns. "No rule beats the
 costs" is a valid, reportable result.
 
 Status: **phases 1–3 done** (engine; walk-forward and benchmarks; LLM researcher with gates and
-human approval). **Phase 4 is built; local variants A–D (Qwen 9B, Gemma 26B MoE) are running, cloud variants E–F are not run: no paid API spend**; phase 5 (polish) is still to come.
+human approval). **Phase 4 is done as a with/without-harness comparison on one local model (A vs. B, 10 repeats each)**; the Gemma
+variants were stopped and the Claude variants never run, so it does not compare models. Phase 5 (polish) is still to come.
 
 ## Reproduce from scratch
 
@@ -121,31 +122,67 @@ information per trial, so the total number of trials is reported everywhere.
   cut "commission drag", but commissions are proportional to trade size, so the cost *share*
   does not change. Plausible-sounding text is exactly why every claim is tested, not trusted.
 
-## Phase 4: model vs. harness (A–D)
+## Phase 4: what does the harness add? (A vs. B)
 
-| variant | model | harness |
+| variant | model | harness | status |
+|---|---|---|---|
+| A | local: Qwen 3.5 9B (LM Studio) | yes | **10 repeats** |
+| B | local: Qwen 3.5 9B | no | **10 repeats** |
+| C | local MoE: Gemma 4 26B-A4B | yes | stopped after 10 of 50 trials |
+| D | local MoE: Gemma 4 26B-A4B | no | stopped after 8 of 50 trials |
+| E, F | cloud: Claude Opus 5.5 | yes / no | not run: no paid API spend |
+
+### Result (mean ± sample SD over 10 repeats of 5 trials)
+
+| | A: harness | B: no harness |
 |---|---|---|
-| A | local: Qwen 3.5 9B (LM Studio) | yes |
-| B | local: Qwen 3.5 9B | no |
-| C | local MoE: Gemma 4 26B-A4B (26B total, ~4B active per token) | yes |
-| D | local MoE: Gemma 4 26B-A4B | no |
-| E | cloud: Claude Opus 5.5 (Anthropic API) | yes — **not run** |
-| F | cloud: Claude Opus 5.5 | no — **not run** |
+| valid answers | **100 % ± 0 %** | 78 % ± 18 % |
+| passes validation gate | 10 % ± 11 % | 48 % ± 30 % |
+| accepted (all 4 gates) | 8 % ± 10 % | 42 % ± 37 % |
+| accepted proposals, duplicates removed | **1 idea** (`max_hold_days` 35, 4 times) | **1 idea** (`max_hold_days` 60, 21 times) |
+| repeats with at least one acceptance | 4 of 10 | 6 of 10 |
+| distinct valid proposals | 29 of 50 | 7 of 39 |
+| model time per repeat | 266 s ± 75 s | 779 s ± 66 s |
 
-**E and F (Claude) were not run.** In their place, C and D compare a small dense model (Qwen,
-9B) with a larger mixture-of-experts model (Gemma), both free and local. The project owner decided against any paid API spend (estimated
-$10–15 for 10 repeats of each). The Claude client is built and unit-tested against a fake SDK,
-but has never made a real call. So this phase does not answer "local vs. cloud". To run them later: uncomment E and F in
-`config/experiment.yaml`, sign in (`ant auth login` or `ANTHROPIC_API_KEY`), run `experiment`.
+Full table: [reports/phase4/report.md](reports/phase4/report.md).
+
+What this shows:
+- **The harness makes the model reliable and faster.** Every answer was usable, in about a third
+  of the model time. All 11 invalid answers in B were cut off at 8,000 tokens while the model was
+  still thinking; B has no retry. A was cut off twice and recovered on retry.
+- **It did not make the proposals better.** B's acceptance share is higher, but all 21
+  acceptances are the same change. B kept re-proposing an idea that had already been accepted;
+  A moved on to new ones, and most of those failed. Counted per repeat (6 vs. 4 of 10), the
+  difference is too small to call.
+- **Both found the same thing: hold positions longer.** That is one finding, not 25.
+- **The gain is small and weakly supported.** On the validation years the changes add
+  +1.3 pp (35 days) and +1.5 pp (60 days) a year, mostly from one year of the four. 60 is the top
+  of the allowed range, so the sensitivity gate could only test the neighbour below it (54).
+  Neither change has been tested on the locked period, and neither comes near buy & hold.
+
+What it does not show:
+- **Nothing about model vs. model.** Only one model was completed.
+- **Not which part of the harness helps.** A and B differ in prompt, schema and retries at once.
+
+**Why Gemma was stopped (owner's decision, 2026-12-19).** 18 of 100 trials took about 7 hours at
+roughly 8 tokens/s. 9 of the 18 were invalid, all because the model used its whole 8,000-token
+budget on hidden reasoning. The estimate for the rest was 30+ hours. The partial logs are in
+`experiments/phase4_stopped/`, and 6 trials from an earlier run with a wrong context size are in
+`experiments/phase4_aborted/`. They are not compared, but they count toward the trial total (129).
+
+The Claude client is unit-tested against a fake SDK but has never made a real call. To run C–F
+later, uncomment them in `config/experiment.yaml` (E and F cost an estimated $10–15 for 10 repeats
+each and need `ant auth login` or `ANTHROPIC_API_KEY`).
+
+### Setup
 
 "Harness" = system instructions, the menu of allowed settings, a JSON schema the server
 enforces, and up to two retries with the validation error fed back. "No harness" = the same
 task and the same numbers in one plain prompt, one attempt, no schema. The gates, logs and
-locked period are identical for all four: they are not part of what is being compared.
+locked period are identical for both: they are not part of what is being compared.
 
 ```bash
-uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A-D)
-uv run python -m swinglab experiment --variants A,B  # only the local ones
+uv run python -m swinglab experiment                 # variants in config/experiment.yaml (A, B)
 uv run python -m swinglab experiment-report          # -> reports/phase4/report.md
 uv run python -m swinglab.final_eval                 # dry run: says what it would test
 uv run python -m swinglab.final_eval --yes           # opens the locked period ONCE (logged)
@@ -163,7 +200,7 @@ Design choices:
   `final_eval` for accepted proposals: it must beat its own base rules there after costs.
 - **Repeats differ by:** a different seed per repeat for the local model (temperature 0.2).
   Claude does not accept temperature or seed, so its repeats are independent samples.
-- **Claude settings:** `effort: high` (thinking depth), structured output via `output_config`,
+- **Claude settings (not run):** `effort: high` (thinking depth), structured output via `output_config`,
   server-side fallbacks on (if Claude declines, the API may re-run on another Claude model; each
   such answer is counted in the report). Cost = tokens × list price ($4 / $20 per million
   input / output tokens); hidden thinking counts as output.
@@ -279,6 +316,13 @@ config/limits.yaml ─► backtest.py + portfolio.py ─► fills, equity, metri
 - **Thinking models return an empty answer when they run out of tokens** (all budget spent on
   hidden reasoning). Fix: a larger `max_tokens`, and a truncated or empty answer counts as a format
   error that the harness reports back.
+
+- **An unattended overnight run continued on the wrong settings.** Gemma failed to load with full
+  GPU offload, and LM Studio then loaded it on request with its defaults (8,192 context, 4 parallel
+  slots). My script did not check the load, so answers were cut off and the run died on a timeout.
+  I set those logs aside and reloaded with 0.85 offload and a 16,384 context.
+- **The headline metric was misleading.** "Accepted share" made B look five times better than A
+  until I grouped identical proposals. The report now shows distinct ideas next to the share.
 
 ### Transparency notes
 

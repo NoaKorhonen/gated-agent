@@ -97,3 +97,23 @@ def test_accepted_candidates_are_saved_for_the_locked_test(tmp_path, dev, limits
     saved = experiment.accepted_candidates(tmp_path / "exp")
     assert len(saved) == 3 and all(c["variant"] == "A" for c in saved)
     assert saved[0]["rules"]["entry"]["rsi"]["min"] == 33
+
+
+def test_identical_accepted_proposals_count_as_one_idea(tmp_path, dev, limits, rules_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "evaluate_candidate",
+                        lambda *a, **k: {"accepted": True, "failed_stage": None, "stages": {}})
+    other = prop([{"path": "entry.rsi.min", "value": 31}])
+    script = {("A", 1): [GOOD, GOOD, other], ("A", 2): [GOOD, GOOD, GOOD]}
+    variants = {"A": VARIANTS["A"]}
+    experiment.run_experiment(tmp_path / "exp", dev, limits, rules_path, variants, LLMS, 2, factory(script))
+    a = experiment.summarize(tmp_path / "exp", variants, LLMS, 2)["variants"]["A"]
+    assert a["accepted_total"] == 6 and a["accepted_repeats"] == 2
+    assert a["accepted_ideas"] == [{"changes": {"entry.rsi.min": 33}, "count": 5},
+                                   {"changes": {"entry.rsi.min": 31}, "count": 1}]
+
+
+def test_stopped_runs_set_aside_still_count_as_trials(tmp_path):
+    for d, n in (("exp/A", 2), ("exp_stopped/C", 3), ("exp_aborted/D", 1), ("other/A", 9)):
+        for i in range(n):
+            logbook.append(tmp_path / d / "rep01" / "proposals.jsonl", {"trial": i})
+    assert experiment.set_aside_trials(tmp_path / "exp") == 4

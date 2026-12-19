@@ -1,7 +1,6 @@
-"""Phase 4: the A-D experiment. Which matters more, the model or the harness?
+"""Phase 4: what does the harness add to the model? (variants in config/experiment.yaml)
 
-    A = local model + harness      B = local model, no harness
-    C = cloud model + harness      D = cloud model, no harness
+    A = local model + harness      B = the same local model, no harness
 
 Each variant is run `repeats` times. A repeat is one research round with the full trial
 budget, starting from the same base rules and an empty history, logged in its own
@@ -18,6 +17,7 @@ continues with its remaining budget. Trials already logged are never removed.
 
 import json
 import statistics
+from collections import Counter
 from pathlib import Path
 
 from swinglab import logbook, pipeline
@@ -85,24 +85,41 @@ def _repeat_metrics(rows: list[dict], price: tuple[float, float]) -> dict:
     }
 
 
+def _accepted_ideas(rows: list[dict]) -> list[dict]:
+    """Accepted proposals grouped by their exact changes: ten copies of one idea are one idea."""
+    ideas = Counter(json.dumps({c["path"]: c["value"] for c in r["proposal"]["changes"]}, sort_keys=True)
+                    for r in rows if r["status"] == "valid" and r["evaluation"]["accepted"])
+    return [{"changes": json.loads(k), "count": n} for k, n in ideas.most_common()]
+
+
+def set_aside_trials(exp_dir) -> int:
+    """Trials of stopped runs, kept next to the experiment as <id>_*. Not compared, still counted."""
+    exp_dir = Path(exp_dir)
+    return sum(logbook.verify(f) for f in exp_dir.parent.glob(f"{exp_dir.name}_*/*/rep*/proposals.jsonl"))
+
+
 def summarize(exp_dir, variants: dict, llms: dict, repeats: int) -> dict:
     out, total = {}, 0
     for name, v in variants.items():
         cfg = llms[v["llm"]]
         price = (cfg.get("price_in_per_mtok", 0.0), cfg.get("price_out_per_mtok", 0.0))
-        reps = []
+        reps, all_rows, accepted_repeats = [], [], 0
         for rep in range(1, repeats + 1):
             log = _log(exp_dir, name, rep)
             total += logbook.verify(log)
             rows = logbook.read(log)
             if rows:
                 reps.append(_repeat_metrics(rows, price))
+                all_rows += rows
+                accepted_repeats += reps[-1]["accepted_share"] > 0
         mean, sd = {}, {}
         for m in METRICS:
             xs = [r[m] for r in reps if r[m] is not None]
             mean[m] = statistics.fmean(xs) if xs else None
             sd[m] = statistics.stdev(xs) if len(xs) > 1 else None
-        out[name] = {"llm": v["llm"], "harness": v["harness"], "repeats": reps, "mean": mean, "sd": sd,
+        ideas = _accepted_ideas(all_rows)
+        out[name] = {"accepted_total": sum(i["count"] for i in ideas), "accepted_repeats": accepted_repeats,
+                     "accepted_ideas": ideas, "llm": v["llm"], "harness": v["harness"], "repeats": reps, "mean": mean, "sd": sd,
                      "llm_settings": {k: cfg[k] for k in ("provider", "model", "effort", "temperature") if k in cfg}}
     return {"variants": out, "total_trials": total}
 

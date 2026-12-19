@@ -130,6 +130,7 @@ def cmd_experiment_report(args) -> None:
 
     cfg = _exp_cfg(args)
     s = experiment.summarize(Path("experiments") / cfg["id"], cfg["variants"], cfg["llms"], cfg["repeats"])
+    s["set_aside_trials"] = experiment.set_aside_trials(Path("experiments") / cfg["id"])
     s["research_trials"] = guard.trial_summary()["total_trials"]
     print(write_experiment_report(s, cfg, Path("reports/phase4")))
 

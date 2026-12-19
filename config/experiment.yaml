@@ -1,4 +1,5 @@
-# Phase 4: A-D experiment. Fixed before the run; changing it afterwards makes repeats incomparable.
+# Phase 4 experiment. A and B ran to completion with these settings, fixed before the run.
+# C and D (Gemma) were stopped on 2026-12-19 after 18 of 100 trials; see README.
 id: phase4
 repeats: 10                      # independent repeats per variant; each is one round of
                                  # agent.proposals_per_round trials (limits.yaml)
@@ -17,10 +18,10 @@ llms:
     provider: openai_compatible
     base_url: http://localhost:1234/v1
     model: google/gemma-4-26b-a4b-qat  # mixture-of-experts: 26B total, ~4B active per token
-    temperature: 0.2               # load with GPU offload max and context 16384 (~16.3 GiB);
-    seed: 100                      # it does not fit beside Qwen, so C/D run after A/B
+    temperature: 0.2               # load with GPU offload 0.85 and context 16384 (~14.6 GiB;
+    seed: 100                      # "max" crashed llama-server here). Runs after A/B: no room beside Qwen.
     max_tokens: 8000
-    timeout_s: 900
+    timeout_s: 1800                # ~9 tok/s on this machine: 8000 tokens can take ~15 min
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
   cloud:
@@ -35,8 +36,9 @@ llms:
 variants:
   A: {llm: local, harness: true}
   B: {llm: local, harness: false}
-  C: {llm: local_moe, harness: true}
-  D: {llm: local_moe, harness: false}
+# Gemma variants: stopped by the owner, too slow on this machine (est. 30+ more hours).
+#  C: {llm: local_moe, harness: true}
+#  D: {llm: local_moe, harness: false}
 # Claude variants are NOT run: the owner decided against any paid API spend (2026-12-18).
 # The client is built and tested; to run them later, uncomment (est. $10-15 for 10 repeats each).
 #  E: {llm: cloud, harness: true}

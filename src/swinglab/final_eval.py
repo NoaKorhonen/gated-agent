@@ -162,7 +162,9 @@ def main() -> None:
              for c in (experiment.accepted_candidates(exp_dir) if exp_dir.exists() else [])]
     research = guard.trial_summary()["total_trials"]
     exp_trials = sum(logbook.verify(f) for f in exp_dir.glob("*/rep*/proposals.jsonl")) if exp_dir.exists() else 0
-    trials = {"total": research + exp_trials, "detail": f"{research} research, {exp_trials} experiment"}
+    stopped = experiment.set_aside_trials(exp_dir)
+    trials = {"total": research + exp_trials + stopped,
+              "detail": f"{research} research, {exp_trials} experiment, {stopped} in stopped runs"}
     if not args.yes:
         print(f"This opens the locked period ONCE and logs it. It would test the current rules and "
               f"{len(cands)} accepted proposal(s); {trials['total']} trials so far. Re-run with --yes.")
